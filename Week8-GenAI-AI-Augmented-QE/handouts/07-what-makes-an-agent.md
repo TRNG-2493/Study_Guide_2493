@@ -251,7 +251,6 @@ Add:
 - Use only facts stated in the acceptance criteria. Do not invent rules or values.
 - For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
 - Copy expected messages exactly, character for character.
-- Number test cases TC-<story number>-<two digits>, e.g. TC-205-01.
 - Never return more than the maximum number of test cases.
 ```
 
@@ -266,8 +265,8 @@ Add:
 Reply with ONE JSON object and nothing else. Keys:
 - story_id: copied from the story
 - status: "ok", or "needs_clarification" if no criterion can be tested
-- test_cases: a list; each has id, title, ac_ids (a list), type
-  (positive, negative or boundary), steps (a list), expected_result
+- test_cases: a list; each has id (like TC-205-01), title, ac_ids (a list),
+  type (positive, negative or boundary), steps (a list), expected_result
 - open_questions: a list of strings
 
 ## When something is unclear
@@ -302,6 +301,9 @@ Send it as **one message**, and mark the reply with the Checkpoint checklist.
 
 ### Consolidated File: `instructions_draft.md`
 
+<details>
+<summary><strong>👉 Click to show the whole file (the same text as Steps 1–4, in one place)</strong></summary>
+
 ```text
 # TestCaseDesigner - Instructions (draft)
 
@@ -317,21 +319,22 @@ No performance, security or accessibility tests. No automation code.
 - Use only facts stated in the acceptance criteria. Do not invent rules or values.
 - For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
 - Copy expected messages exactly, character for character.
-- Number test cases TC-<story number>-<two digits>, e.g. TC-205-01.
 - Never return more than the maximum number of test cases.
 
 ## Output
 Reply with ONE JSON object and nothing else. Keys:
 - story_id: copied from the story
 - status: "ok", or "needs_clarification" if no criterion can be tested
-- test_cases: a list; each has id, title, ac_ids (a list), type
-  (positive, negative or boundary), steps (a list), expected_result
+- test_cases: a list; each has id (like TC-205-01), title, ac_ids (a list),
+  type (positive, negative or boundary), steps (a list), expected_result
 - open_questions: a list of strings
 
 ## When something is unclear
 - If a criterion is unclear or incomplete, do not guess. Add a question to
   open_questions that starts with the criterion id, e.g. "AC4: ...".
 ```
+
+</details>
 
 ## Checkpoint
 
@@ -452,6 +455,9 @@ You just did by hand what a program will do in Lecture 09: take the instructions
 
 ### Consolidated File: `input_template.txt`
 
+<details>
+<summary><strong>👉 Click to show the whole file (the same text as Step 1)</strong></summary>
+
 ```text
 ### Story
 ID: $story_id
@@ -463,6 +469,8 @@ $acceptance_criteria
 
 Now write the JSON reply for this story.
 ```
+
+</details>
 
 Your `agent` folder now contains `README.txt`, `instructions_draft.md` and `input_template.txt`.
 
@@ -526,7 +534,7 @@ The format is perfect, but **"2 seconds" was invented**. Our draft instructions 
 5. What changes between stories: the instructions or the template?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. A one-off prompt is typed fresh and gives a different shape each time. An agent reuses the same instructions, template and output format, and its answers are checked.
 2. Role and goal, instructions (rules), input template, output format, examples, checks.

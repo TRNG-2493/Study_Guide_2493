@@ -53,7 +53,7 @@ By the end of this lecture you will be able to:
 
 ## Definition
 
-**Agent output validation** means checking every answer **before anyone uses it**, in two layers. The **checker script** tests the contract: the JSON, the required fields and rules R1–R4 and Q1. It's fast and always gives the same result, but it can't understand meaning. The **human review** checks what code can't: invented rules or values, missing boundaries, messages not copied exactly, and whether the agent should have refused. A reply is only **accepted** when it passes **both** layers. A script "PASS" means "well-formed", **not** "correct".
+**Agent output validation** means checking every answer **before anyone uses it**, in two layers. The **checker script** tests the contract: the JSON, the required fields and rules R1–R5. It's fast and always gives the same result, but it can't understand meaning. The **human review** checks what code can't: invented rules or values, missing boundaries, messages not copied exactly, and whether the agent should have refused. A reply is only **accepted** when it passes **both** layers. A script "PASS" means "well-formed", **not** "correct".
 
 ## Key Ideas
 
@@ -61,28 +61,28 @@ By the end of this lecture you will be able to:
 
    | Layer | Checks | Strength | Blind spot |
    |---|---|---|---|
-   | 🐍 **Script** (`check_reply.py`) | JSON, fields, R1–R4, Q1 | Fast, identical every time | Can't see invented values or meaning |
+   | 🐍 **Script** (`check_reply.py`) | JSON, fields, R1–R5 | Fast, identical every time | Can't see invented values or meaning |
    | 👀 **Human checklist** | H1–H4 (below) | Understands meaning | Slower; needs care |
 
-2. **The human checklist:**
+2. **The human checklist** is the H rules from `contract.md`, written as questions:
 
-   | ID | Question | Linked instruction rule |
-   |---|---|---|
-   | **H1** | Is every rule or value in the test cases actually in the story? | G1 |
-   | **H2** | Is every numeric limit tested at the limit **and** just below it? | B1 |
-   | **H3** | Is every message copied **exactly**? | M1 |
-   | **H4** | Is the status right? (A story with no measurable value should be `needs_clarification`) | U1 |
+   | ID | Question |
+   |---|---|
+   | **H1** | Is every rule or value in the test cases actually in the story? |
+   | **H2** | Is every numeric limit tested at the limit **and** just below it? |
+   | **H3** | Is every message copied **exactly**? |
+   | **H4** | Is the status right? (A story with no measurable value should be `needs_clarification`) |
 
-3. **Every reply gets a decision:**
+3. **Every reply gets a decision and an owner** (this is called **triage**):
 
-   | Script | Human | Decision |
-   |---|---|---|
-   | PASS | OK | ✅ **Accept**: the test cases go to the tester |
-   | FAIL | (any) | 🔧 **Fix the instructions** or rerun |
-   | PASS | Problem found | 🔧 **Fix the instructions**: the script missed it |
-   | PASS, `needs_clarification` | OK | ❓ **Send the questions to the BA** |
+   | Script | Human | Decision | Owner |
+   |---|---|---|---|
+   | PASS | OK | ✅ **Accept**: the test cases go to the tester | Tester |
+   | FAIL | (any) | 🔧 **Fix the instructions** or rerun | You (agent maintainer) |
+   | PASS | Problem found | 🔧 **Fix the instructions**: the script missed it | You (agent maintainer) |
+   | PASS, `needs_clarification` | OK | ❓ **Send the questions to the BA** | Tester → BA |
 
-4. **Record why.** For every problem, note which rule (R…, Q…, H…) it breaks. In Topic 4 those notes tell you exactly what to improve.
+4. **Record why.** For every problem, note which rule (R… or H…) it breaks. In Topic 4 those notes tell you exactly what to improve.
 
 ## Worked Example: Review the Three v1 Replies
 
@@ -132,7 +132,7 @@ Replace the two `<paste … here>` lines. Compare its answers with yours. Where 
 
 ### Step 4 (✍️ Paper): Decide
 
-Using Key Idea 3, write a decision for each reply: accept, fix the instructions, or send questions to the BA.
+Using Key Idea 3, write a decision and an owner for each reply.
 
 ### Consolidated Result
 
@@ -146,7 +146,7 @@ Your completed review table and decisions. Save it as `review_v1.md` in your `ag
 |---|---|---|---|
 | US-205 | **FAIL**: R3 (6 test cases, max 5), R4 (AC4 forgotten) | **H1 ✗**: TC-205-05 invents "lowercase save10 is accepted". H2 ✓ ($50.00 and $49.99), H3 ✓, H4 ✓ | 🔧 Fix the instructions |
 | US-311 | **PASS** | **H1 ✗**: "2 seconds" is invented. **H4 ✗**: should be `needs_clarification` | 🔧 Fix the instructions. **The script missed this one** |
-| US-312 | **FAIL**: Q1 (TC-312-02 vague) | H2 ✓ (10 and 9 items). **H3 ✗**: AC2's message "Add 10 items for free gift wrap" isn't copied | 🔧 Fix the instructions |
+| US-312 | **FAIL**: R5 (TC-312-02 vague) | H2 ✓ (10 and 9 items). **H3 ✗**: AC2's message "Add 10 items for free gift wrap" isn't copied | 🔧 Fix the instructions |
 
 **The big lesson:** US-311 **passed the script** and was still **wrong**. Without the human layer, an invented requirement would have reached the test team.
 
@@ -283,7 +283,7 @@ Saved prompts/v1/US-312.txt
 |---|---|---|
 | US-205 | FAIL | R3: 6 test cases, maximum is 5; R4: AC4 has no test case and no open question |
 | US-311 | PASS | - |
-| US-312 | FAIL | Q1: TC-312-02 has a vague expected result |
+| US-312 | FAIL | R5: TC-312-02 has a vague expected result |
 ```
 
 (If you added US-313 in Lecture 09, you'll also see a fourth row.)
@@ -322,24 +322,9 @@ The results match what you got story by story in Topic 1, but now for every stor
 
 ## Key Ideas
 
-1. **The run, step by step:**
-
-   ```text
-   📝 add story file ─► 💻 run_agent.py (WAITING) ─► 🤖 paste prompt, 📝 save reply
-        ─► 💻 run_agent.py (PASS/FAIL) ─► 👀 human checklist ─► decision + owner
-   ```
-
-2. **Triage: every result gets an action and an owner:**
-
-   | Result | Action | Owner |
-   |---|---|---|
-   | Script PASS + human OK | Review and use the test cases | Tester |
-   | `needs_clarification` + human OK | Send the open questions | Tester → BA |
-   | Script FAIL | Fix the instructions, or rerun | Agent maintainer (you) |
-   | Script PASS + human problem | Fix the instructions; add a human-check note | Agent maintainer (you) |
-
-3. **New stories need no new code.** Add a JSON file to `stories/` and run the same command.
-4. **Always a new chat per story**, so earlier stories can't influence the answer.
+1. **New stories need no new code.** Add a JSON file to `stories/` and run the same command.
+2. **Every result gets a decision and an owner:** use the triage table from Topic 1, Key Idea 3.
+3. **Always a new chat per story**, so earlier stories can't influence the answer.
 
 ## Worked Example: Run the Agent on a New Story, US-313
 
@@ -396,7 +381,7 @@ US-313 now shows PASS or FAIL.
 
 ### Step 5 (✍️ Paper): Human checklist and triage
 
-Apply H1–H4 to the US-313 reply, then use Key Idea 2 to decide the action and owner. Add a row for US-313 to your `review_v1.md`.
+Apply H1–H4 to the US-313 reply, then use the triage table (Topic 1, Key Idea 3) to decide the action and owner. Add a row for US-313 to your `review_v1.md`.
 
 ### Consolidated Result
 
@@ -421,8 +406,7 @@ US-313 is now part of the backlog: a story file, a prompt, a reply, a row in `re
 ## Your Turn
 
 1. **(In class, 3 min)** Compare your AI's US-313 reply with the sample. Did your AI invent anything, such as an order number format or a time limit?
-2. **(After class)** Write a story of your own (from Project 2, or invented) with at least one numeric limit. Add it, run the agent, do the manual step, check it and triage it.
-3. **(After class)** For your own story, would you trust the test cases without reading them? Explain why the tester still reviews accepted replies.
+2. **(After class)** Write a story of your own (from Project 2, or invented) with at least one numeric limit. Add it, run the agent, do the manual step, check it and triage it. Would you trust its test cases without reading them?
 
 ## Common Problems
 
@@ -470,25 +454,26 @@ For each rule in your list, write one change to the instructions that would prev
 Copy `instructions_v1.md` to `instructions_v1.1.md`. **Don't edit v1.** In the copy, make these changes (based on the sample results; adapt them to your own if they differ):
 
 1. Line 2: `Version: v1.1`
-2. Replace the G1 rule with:
+2. Replace the H1 rule with:
    ```text
-   - [G1] Use only facts stated in the acceptance criteria. Do not invent rules or values
+   - [H1] Use only facts stated in the acceptance criteria. Do not invent rules or values
      (for example time limits, or whether codes are case-sensitive).
    ```
-3. Replace the F2 rule with:
+3. Replace the R3 rule with:
    ```text
-   - [F2] Never return more than the maximum number of test cases. Count them before you reply.
+   - [R3] Never return more than the maximum number of test cases. Count them before you reply.
    ```
-4. Add a new rule at the end of **Rules**:
+4. Add a new rule at the end of **Rules** (the checker already checks R5; now the instructions say it too):
    ```text
-   - [Q1] Expected results state an exact value or message. Never use vague words
+   - [R5] Expected results state an exact value or message. Never use vague words
      such as "works", "correctly" or "as expected".
    ```
-5. Add two new rules at the end of **When something is unclear**:
+5. Replace the R4 rule in **When something is unclear**, and add H4 after it:
    ```text
-   - [U2] Every acceptance criterion needs at least one test case OR an open question.
-     Before you reply, check each AC id in turn.
-   - [U3] If a criterion has no measurable value (for example "fast" or "easy"), do not
+   - [R4] Every acceptance criterion needs at least one test case OR an open question
+     that starts with its id, e.g. "AC4: ...". Before you reply, check each AC id in
+     turn. If a criterion is unclear or incomplete, ask; do not guess.
+   - [H4] If a criterion has no measurable value (for example "fast" or "easy"), do not
      invent one. Set status to "needs_clarification" and ask for the value.
    ```
 
@@ -498,11 +483,11 @@ Then create `CHANGELOG.md`:
 # CHANGELOG - TestCaseDesigner instructions
 
 ## v1.1
-- G1: added examples of things not to invent. Reason: US-205 invented lowercase codes, US-311 invented "2 seconds" (human review).
-- F2: "Count them before you reply." Reason: US-205 had 6 test cases, maximum 5 (R3).
-- Q1 (new): no vague words in expected results. Reason: US-312 (Q1).
-- U2 (new): every AC needs a test case or a question. Reason: US-205 forgot AC4 (R4).
-- U3 (new): no measurable value means needs_clarification. Reason: US-311 (human review H4).
+- H1: added examples of things not to invent. Reason: US-205 invented lowercase codes, US-311 invented "2 seconds" (H1).
+- R3: "Count them before you reply." Reason: US-205 had 6 test cases, maximum 5 (R3).
+- R5 (new in the instructions): no vague words in expected results. Reason: US-312 (R5).
+- R4: every AC needs a test case or a question. Reason: US-205 forgot AC4 (R4).
+- H4 (new in the instructions): no measurable value means needs_clarification. Reason: US-311 (H4).
 
 ## v1
 - First version.
@@ -514,7 +499,7 @@ Then create `CHANGELOG.md`:
 python run_agent.py v1.1
 ```
 
-Every story shows **WAITING**, because there are no v1.1 replies yet. For **each** story: 📝 open `prompts/v1.1/<story>.txt`, 🤖 paste it into a **new chat**, 📝 save the reply as `replies/v1.1/<story>.txt`.
+Every story shows **WAITING**, because there are no v1.1 replies yet. **In class, do US-205 and US-311**, the two stories the changes target most. Do the others after class, or save their sample replies below. For each story: 📝 open `prompts/v1.1/<story>.txt`, 🤖 paste it into a **new chat**, 📝 save the reply as `replies/v1.1/<story>.txt`.
 
 > **If your AI tool isn't working,** save these sample replies in `replies/v1.1/` (and copy `replies/v1/US-313.txt` to `replies/v1.1/US-313.txt`):
 >
@@ -557,7 +542,7 @@ Every story shows **WAITING**, because there are no v1.1 replies yet. For **each
 python run_agent.py v1 v1.1
 ```
 
-The runner prints both results tables and a short comparison at the end.
+The runner prints both results tables and a short comparison at the end. (Stories you haven't run for v1.1 yet show **WAITING** and don't count as PASS.)
 
 ### Step 6 (✍️ Paper): Human review of v1.1
 
@@ -576,7 +561,7 @@ Repeat the H1–H4 checklist for the v1.1 replies. Pay special attention to **US
 | H1 (invented) | US-205, US-311 | 2 |
 | R3 (too many) | US-205 | 1 |
 | R4 (forgotten AC) | US-205 | 1 |
-| Q1 (vague) | US-312 | 1 |
+| R5 (vague) | US-312 | 1 |
 | H3 (message not copied) | US-312 | 1 |
 | H4 (should have asked) | US-311 | 1 |
 
@@ -645,9 +630,9 @@ Your `agent` folder is a complete, working AI agent:
 6. What's the one step of our agent that isn't automated yet, and how would it be automated?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
-1. 🐍 The script (JSON, fields, R1–R4, Q1: well-formed, rule-following) and 👀 the human checklist (H1–H4: invented values, boundaries, exact messages, right status).
+1. 🐍 The script (JSON, fields, R1–R5: well-formed, rule-following) and 👀 the human checklist (H1–H4: invented values, boundaries, exact messages, right status).
 2. The checker can't tell that "2 seconds" was invented; only a person comparing it with the story can.
 3. No reply has been saved for that story yet. Paste its prompt into a new chat and save the reply in the folder shown.
 4. The tester, who sends the open questions to the **BA**.

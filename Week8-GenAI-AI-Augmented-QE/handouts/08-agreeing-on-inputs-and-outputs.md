@@ -307,6 +307,9 @@ Did the AI find the same three problems you did? Did it report anything that **i
 
 Save the Step 3 prompt in `prompts.txt` (in your `week08` folder) with the schema and reply filled in:
 
+<details>
+<summary><strong>👉 Click to show the filled-in prompt</strong></summary>
+
 ```text
 === Check JSON against a schema - v1 ===
 Use: check an AI reply against a JSON Schema and list the mismatches.
@@ -348,6 +351,8 @@ Only report schema problems. Do not comment on anything else.
 ], "open_questions": ["AC4: What message is shown when a second coupon is entered?"]}
 ```
 
+</details>
+
 ## Checkpoint
 
 **Answer key: the three schema problems** (this is exactly what a real schema validator reports):
@@ -383,7 +388,7 @@ Only report schema problems. Do not comment on anything else.
 
 ## Definition
 
-A **required field** must always be present; an **optional** one may be left out. It's important to tell apart a field that is **missing** (not there at all) from one that is **empty** (there, but `[]` or `""`), because they mean different things: an empty `open_questions` list means "no questions", while a missing one means the reply is broken. Some rules can't be written in a schema at all, because they **compare the reply with the story**, for example "every AC must be covered". We write these **validation rules** in plain English with short IDs (R1, R2…), check them by hand today, and turn them into code in Lecture 09.
+A **required field** must always be present; an **optional** one may be left out. It's important to tell apart a field that is **missing** (not there at all) from one that is **empty** (there, but `[]` or `""`), because they mean different things: an empty `open_questions` list means "no questions", while a missing one means the reply is broken. Some rules can't be written in a schema at all, because they **compare the reply with the story**, for example "every AC must be covered". We write these **validation rules** in plain English with short IDs, check them by hand today, and turn them into code in Lecture 09. Every rule gets **one ID that never changes**: **R** rules are checked by the **script**, **H** rules by a **human**. You'll see the same IDs in the instructions, the checker and the review.
 
 ## Key Ideas
 
@@ -402,10 +407,19 @@ A **required field** must always be present; an **optional** one may be left out
    | **R2** | Every AC id in the reply exists in the story | No invented requirements |
    | **R3** | Number of test cases ≤ `max_cases` | The agent respects the limit |
    | **R4** | Every AC in the story has a test case **or** an open question starting with its id | Nothing is forgotten |
-   | **Q1** | Expected results have no vague words ("works", "correctly", "properly", "as expected", "successfully") | Every test can clearly pass or fail |
+   | **R5** | Expected results have no vague words ("works", "correctly", "properly", "as expected", "successfully") | Every test can clearly pass or fail |
 
 3. **Rules need both the story and the reply.** That's why a schema (which sees only the reply) can't check them.
-4. **Some things only a person can check:** invented values (like "2 seconds"), whether boundaries are tested, and whether messages are copied exactly. These go on a **human checklist** (Lecture 10).
+4. **Some things only a person can check.** These are the **H** rules, the **human checklist** you'll use in Lecture 10:
+
+   | ID | Rule |
+   |---|---|
+   | **H1** | Nothing invented: every rule or value in the test cases is in the story |
+   | **H2** | Every numeric limit is tested at the limit **and** just below it |
+   | **H3** | Every message is copied **exactly** |
+   | **H4** | A criterion with no measurable value (like "fast") gets a question, not an invented value |
+
+5. **One list, one set of IDs.** R1–R5 and H1–H4 are the **only** rule IDs for this agent. The instructions (Lecture 09), the checker (Lecture 09) and the review (Lecture 10) all use them.
 
 ## Worked Example: Check Two Replies by Hand
 
@@ -419,13 +433,14 @@ R1  story_id in the reply = story_id in the story
 R2  every ac_id in the reply exists in the story (no invented ACs)
 R3  number of test cases <= max_cases
 R4  every AC in the story has a test case OR an open question starting with its id
-Q1  expected results are exact: no "works", "correctly", "properly",
+R5  expected results are exact: no "works", "correctly", "properly",
     "as expected" or "successfully"
 
 ## Checked by a person (Lecture 10)
-- No invented rules or values
-- Every boundary tested at the limit and just below it
-- Messages copied exactly
+H1  nothing invented: every rule or value is in the story
+H2  every numeric limit tested at the limit and just below it
+H3  every message copied exactly
+H4  no measurable value (like "fast") -> a question, not an invented value
 ```
 
 ### Step 2 (✍️ Paper): Check Reply A
@@ -445,7 +460,7 @@ This reply is for **US-312** (`max_cases` is 3, ACs are AC1 and AC2):
 ], "open_questions": []}
 ```
 
-Go through R1, R2, R3, R4 and Q1 in order, and write down every rule it breaks.
+Go through R1 to R5 in order, and write down every rule it breaks.
 
 ### Step 3 (✍️ Paper): Check Reply B
 
@@ -464,7 +479,7 @@ For Reply B, `test_cases` is `[]`. Is that a problem? Look at the contract's out
 
 ### Consolidated Result
 
-`contract.md` now has the input side, the output side, the "I can't" rule and the **Rules** section. In Lecture 09, `check_reply.py` will check R1–R4 and Q1 automatically, in exactly this order.
+`contract.md` now has the input side, the output side, the "I can't" rule and the **Rules** section. In Lecture 09, `check_reply.py` will check R1–R5 automatically, in exactly this order.
 
 ## Checkpoint
 
@@ -476,7 +491,7 @@ For Reply B, `test_cases` is `[]`. Is that a problem? Look at the contract's out
 | **R2** | **Yes** | TC-312-03 refers to **AC3**, which isn't in the story (invented) |
 | **R3** | **Yes** | **4** test cases; the maximum is 3 |
 | **R4** | **Yes** | **AC2** (the message) has no test case and no question |
-| **Q1** | **Yes** | TC-312-02: "works correctly" is vague |
+| **R5** | **Yes** | TC-312-02: "works correctly" is vague |
 
 **Answer key, Reply B (US-311):** only **R1** is broken: `"US-031"` should be `"US-311"` (a typo). Everything else is right. **Step 4:** `test_cases: []` is **correct** here, because the contract allows an empty list for `needs_clarification`.
 
@@ -484,7 +499,7 @@ For Reply B, `test_cases` is `[]`. Is that a problem? Look at the contract's out
 
 1. **(In class, 3 min)** Fix Reply A on paper so it breaks **no** rules. What's the smallest set of changes?
 2. **(After class)** Write a reply for US-205 that breaks **only R4**. Swap with a classmate and check each other's.
-3. **(After class)** 🤖 Paste `contract.md` and Reply A into your AI tool and ask: *"Which of the rules R1, R2, R3, R4 and Q1 does this reply break? Answer as a table."* Compare it with the answer key. Did the AI find all four?
+3. **(After class)** 🤖 Paste `contract.md` and Reply A into your AI tool and ask: *"Which of the rules R1, R2, R3, R4 and R5 does this reply break? Answer as a table."* Compare it with the answer key. Did the AI find all four?
 
 ## Common Problems
 
@@ -550,7 +565,7 @@ Reply:
 
 ### Step 3 (✍️ Paper): Check your examples against the rules
 
-Run R1–R4 and Q1 over both example replies (using their own stories). Both should break **no** rules.
+Run R1–R5 over both example replies (using their own stories). Both should break **no** rules.
 
 ### Step 4 (🤖 AI tool): Run US-311 again, now with examples
 
@@ -576,6 +591,9 @@ Compare the reply with what you got in Lecture 07 **without** examples.
 
 ### Consolidated File: `examples.txt`
 
+<details>
+<summary><strong>👉 Click to show the whole file (the same text as Steps 1–2)</strong></summary>
+
 ```text
 ### Example 1: a clear story
 Story: US-150 Free delivery. Maximum test cases: 2
@@ -598,6 +616,8 @@ Reply:
  "open_questions": ["AC1: What is the maximum login time, in seconds?"]}
 ```
 
+</details>
+
 **Your `agent` folder now has every text part of the agent:**
 
 ```text
@@ -615,7 +635,7 @@ agent/
 
 ## Checkpoint
 
-**Step 3:** both examples pass every rule (R1–R4, Q1).
+**Step 3:** both examples pass every rule (R1–R5).
 
 **Mark your AI's reply (Step 4):**
 
@@ -658,7 +678,7 @@ With an example of a vague story, most AIs now copy the honest refusal pattern. 
 6. Why do our examples include a vague story?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. The **input** (what a story looks like) and the **output** (what every reply must look like).
 2. `status: "needs_clarification"`, an empty `test_cases` list, and open questions starting with the AC id.
@@ -680,7 +700,7 @@ With an example of a vague story, most AIs now copy the honest refusal pattern. 
 | **Validator** | A tool that checks JSON against a schema |
 | **`required` / `enum` / `pattern`** | Must be present / only these values / must match this text pattern |
 | **Missing vs. empty** | Not there at all vs. there with nothing in it |
-| **Validation rule** | A rule that compares the reply with the story (R1–R4, Q1) |
+| **Validation rule** | A rule that compares the reply with the story (R1–R5), or a human check (H1–H4) |
 | **Sample input/output pair** | An example story with a correct reply |
 | **Few-shot examples** | Example pairs in the prompt that the AI copies the pattern from |
 
@@ -688,5 +708,5 @@ With an example of a vague story, most AIs now copy the honest refusal pattern. 
 
 - The **contract** defines a valid input (story file) and a valid output (reply), including an honest way to say **"I can't"**.
 - A **JSON Schema** is the same contract in machine-readable form. It checks **shape**, not meaning.
-- **Rules R1–R4 and Q1** compare the reply with the story. You checked them by hand today; next lecture, code checks them.
+- **Rules R1–R5** compare the reply with the story; **H1–H4** are checked by a person. You checked them by hand today; next lecture, code checks them.
 - **Example pairs** teach the AI the exact pattern, including refusing vague stories, so choose them carefully and make sure they obey every rule.

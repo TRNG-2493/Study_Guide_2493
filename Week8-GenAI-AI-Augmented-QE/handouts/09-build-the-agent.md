@@ -39,7 +39,7 @@ Today you **build** the agent. You'll write just **two short Python files**:
 | File | Its one job | Lines |
 |---|---|---|
 | `build_prompts.py` | Fill the template for every story and save one ready-to-paste prompt per story | ~25 |
-| `check_reply.py` | Check one AI reply against the contract and rules R1–R4, Q1 | ~45 |
+| `check_reply.py` | Check one AI reply against the contract and rules R1–R5 | ~55 |
 
 Between them is the step **you** do: paste each prompt into your AI tool and save the reply.
 
@@ -63,22 +63,21 @@ By the end of this lecture you will be able to:
 
 ## Definition
 
-**Building agent instructions** means turning the draft from Lecture 07 into the **official version** the agent uses. Two things change: every rule gets a short **ID** (like `B1` for boundaries), and the file gets a **version number** (`v1`). Rule IDs let you talk about rules precisely ("this reply breaks B1") and link each rule to the **check** that tests it. The version number matters because you'll improve the instructions in Lecture 10, and you'll need to know exactly which version produced which reply.
+**Building agent instructions** means turning the draft from Lecture 07 into the **official version** the agent uses. Two things change: every rule gets its **ID from `contract.md`** (like `H2` for boundaries or `R3` for the maximum), and the file gets a **version number** (`v1`). Rule IDs let you talk about rules precisely ("this reply breaks H2") and link each rule to the **check** that tests it. The version number matters because you'll improve the instructions in Lecture 10, and you'll need to know exactly which version produced which reply.
 
 ## Key Ideas
 
-1. **Every rule gets an ID and a check.** If a rule can't be checked, ask: "How would we ever know it was broken?"
-2. **The rule map** links instruction rules to checks:
+1. **One ID per rule, everywhere.** A rule in the instructions uses the **same ID** as in `contract.md`, so "this reply breaks H2" means the same thing in the instructions, the checker and the review. **R** = checked by the 🐍 script, **H** = checked by a 👀 human.
+2. **The rule map** shows where each rule lives and who checks it:
 
-   | Instruction rule | Checked by |
+   | Rule in the instructions | Checked by |
    |---|---|
-   | G1: no invented rules or values | 👀 Human review |
-   | B1: test each limit and just below it | 👀 Human review |
-   | M1: copy messages exactly | 👀 Human review |
-   | F1: ID format TC-205-01 | 👀 Human review (you could add a code check later) |
-   | F2: at most `max_cases` test cases | 🐍 `check_reply.py` rule **R3** |
-   | U1: unclear AC → question starting with its id | 🐍 `check_reply.py` rule **R4** |
-   | Output section: four fields | 🐍 `check_reply.py` required fields |
+   | H1: no invented rules or values | 👀 Human review |
+   | H2: test each limit and just below it | 👀 Human review |
+   | H3: copy messages exactly | 👀 Human review |
+   | R3: at most `max_cases` test cases | 🐍 `check_reply.py` |
+   | R4: unclear AC → question starting with its id | 🐍 `check_reply.py` |
+   | Output section: four fields, `story_id` copied (R1) | 🐍 `check_reply.py` |
 
 3. **Version the file.** The version is in the **file name** (`instructions_v1.md`) and at the **top of the file** (`Version: v1`). You never edit v1 later; you create v1.1.
 4. **Keep it short.** Instructions that are too long get partly ignored. Every line should earn its place.
@@ -96,26 +95,25 @@ Version: v1
 
 ### Step 2 (📝 Editor): Add rule IDs
 
-Change the **Rules** section so each rule starts with its ID in square brackets:
+Change the **Rules** section so each rule starts with its ID from `contract.md`, in square brackets:
 
 ```text
 ## Rules
-- [G1] Use only facts stated in the acceptance criteria. Do not invent rules or values.
-- [B1] For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
-- [M1] Copy expected messages exactly, character for character.
-- [F1] Number test cases TC-<story number>-<two digits>, e.g. TC-205-01.
-- [F2] Never return more than the maximum number of test cases.
+- [H1] Use only facts stated in the acceptance criteria. Do not invent rules or values.
+- [H2] For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
+- [H3] Copy expected messages exactly, character for character.
+- [R3] Never return more than the maximum number of test cases.
 ```
 
 And the last section:
 
 ```text
 ## When something is unclear
-- [U1] If a criterion is unclear or incomplete, do not guess. Add a question to
+- [R4] If a criterion is unclear or incomplete, do not guess. Add a question to
   open_questions that starts with the criterion id, e.g. "AC4: ...".
 ```
 
-**ID letters:** G = grounding (stick to the facts), B = boundaries, M = messages, F = format, U = uncertainty.
+**Notice what's not in v1 yet:** R1 is covered by the Output section ("story_id: copied from the story") and R2 by H1. But **R5** (no vague words) and **H4** (no invented measurements) aren't in the instructions at all, even though we check them. You'll see what that costs in Lecture 10.
 
 ### Step 3 (🤖 AI tool): Ask for a review of the instructions
 
@@ -134,6 +132,9 @@ If every rule is clear and checkable, say so.
 
 ### Consolidated File: `instructions_v1.md`
 
+<details>
+<summary><strong>👉 Click to show the whole file</strong></summary>
+
 ```text
 # TestCaseDesigner - Instructions
 Version: v1
@@ -147,36 +148,37 @@ Only functional test cases for the acceptance criteria you are given.
 No performance, security or accessibility tests. No automation code.
 
 ## Rules
-- [G1] Use only facts stated in the acceptance criteria. Do not invent rules or values.
-- [B1] For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
-- [M1] Copy expected messages exactly, character for character.
-- [F1] Number test cases TC-<story number>-<two digits>, e.g. TC-205-01.
-- [F2] Never return more than the maximum number of test cases.
+- [H1] Use only facts stated in the acceptance criteria. Do not invent rules or values.
+- [H2] For every numeric limit, test the limit and just below it (e.g. $50.00 and $49.99).
+- [H3] Copy expected messages exactly, character for character.
+- [R3] Never return more than the maximum number of test cases.
 
 ## Output
 Reply with ONE JSON object and nothing else. Keys:
 - story_id: copied from the story
 - status: "ok", or "needs_clarification" if no criterion can be tested
-- test_cases: a list; each has id, title, ac_ids (a list), type
-  (positive, negative or boundary), steps (a list), expected_result
+- test_cases: a list; each has id (like TC-205-01), title, ac_ids (a list),
+  type (positive, negative or boundary), steps (a list), expected_result
 - open_questions: a list of strings
 
 ## When something is unclear
-- [U1] If a criterion is unclear or incomplete, do not guess. Add a question to
+- [R4] If a criterion is unclear or incomplete, do not guess. Add a question to
   open_questions that starts with the criterion id, e.g. "AC4: ...".
 ```
+
+</details>
 
 ## Checkpoint
 
 - ✅ The file is called exactly `instructions_v1.md` and line 2 says `Version: v1`. The code in Topic 2 looks for this exact name.
-- ✅ Six rule IDs: G1, B1, M1, F1, F2, U1.
+- ✅ Five rule IDs: H1, H2, H3, R3, R4, the same IDs as in `contract.md`.
 - ✅ You can say, for each rule, how it's checked (the rule map).
 
-**Sample AI review (Step 3):** *Most rules are clear and checkable. Suggestions: (1) U1 doesn't say what to do when NO criterion can be tested; consider "set status to needs_clarification". (2) Q: "vague expected results" aren't mentioned; consider forbidding words like "works correctly". (3) F2: ask the agent to count its test cases before replying.* These are exactly the kinds of improvements you'll make in Lecture 10, based on real results.
+**Sample AI review (Step 3):** *Most rules are clear and checkable. Suggestions: (1) R4 doesn't say what to do when NO criterion can be tested; consider "set status to needs_clarification". (2) Vague expected results aren't mentioned; consider forbidding words like "works correctly". (3) R3: ask the agent to count its test cases before replying.* These are exactly the kinds of improvements you'll make in Lecture 10, based on real results.
 
 ## Your Turn
 
-1. **(In class, 3 min)** In the rule map, which rules can only a **human** check? Why can't a simple script check G1?
+1. **(In class, 3 min)** In the rule map, which rules can only a **human** check? Why can't a simple script check H1?
 2. **(After class)** Pick one suggestion from your AI's review that you agree with. Write the new rule (with an ID) in a note for Lecture 10. Don't edit v1.
 3. **(After class)** Why should you never edit `instructions_v1.md` after you've run it? (Hint: think about comparing results later.)
 
@@ -282,17 +284,20 @@ python build_prompts.py
 
 ### Step 4 (🤖 AI tool + 📝 Editor): Run each prompt and save the reply
 
-Create a folder `replies`, and inside it a folder `v1`. Then, **for each of the three prompt files**:
+Create a folder `replies`, and inside it a folder `v1`. **In class, do US-205 and US-311** (the two most interesting ones). Do US-312 after class, or save its sample reply below. For each prompt file:
 
 1. 📝 Open `prompts/v1/US-205.txt` in your editor, select everything (**Ctrl+A** / **Cmd+A**) and copy it.
 2. 🤖 Open a **new chat** in your AI tool, paste it, and send it.
 3. 📝 Copy the AI's **whole reply** and save it as `replies/v1/US-205.txt` (same name as the prompt file).
 
-Repeat for `US-311` and `US-312`. **Always use a new chat for each story**, so one story can't influence the next.
+Repeat for `US-311` (and `US-312` after class). **Always use a new chat for each story**, so one story can't influence the next.
 
 > **If your AI tool isn't working,** save the sample replies at the end of this topic instead. They contain typical mistakes, which makes them good for testing your checker.
 
 ### Consolidated File: `build_prompts.py`
+
+<details>
+<summary><strong>👉 Click to show the whole file (the same code as Steps 1–3)</strong></summary>
 
 ```python
 import glob
@@ -326,6 +331,8 @@ def build_prompts(version):
 if __name__ == "__main__":
     build_prompts("v1")
 ```
+
+</details>
 
 ## Checkpoint
 
@@ -430,21 +437,21 @@ Here are the test cases for US-205:
 
 ## Definition
 
-**Implementing the IO contract** means turning the contract and rules from Lecture 08 into **code that checks every AI reply**. Our checker, `check_reply.py`, does what you did by hand: it finds the JSON in the reply, checks the **required fields**, then checks rules **R1–R4** and **Q1** against the story. It returns a list of problems: an **empty list** means the reply passes. The checker is completely predictable: the same reply always gets the same result, which is exactly what we need to compare versions of the agent fairly in Lecture 10.
+**Implementing the IO contract** means turning the contract and rules from Lecture 08 into **code that checks every AI reply**. Our checker, `check_reply.py`, does what you did by hand: it finds the JSON in the reply, checks the **required fields**, then checks rules **R1–R5** against the story. It returns a list of problems: an **empty list** means the reply passes. The checker is completely predictable: the same reply always gets the same result, which is exactly what we need to compare versions of the agent fairly in Lecture 10.
 
 ## Key Ideas
 
 1. **The checker runs the checks in order**, and stops early when a reply is too broken to continue:
 
    ```text
-   reply text ─► find the JSON ─► required fields ─► rules R1–R4 ─► quality Q1 ─► list of problems
+   reply text ─► find the JSON ─► required fields ─► rules R1–R5 ─► list of problems
                      │                  │
                  stop if none     stop if any missing
    ```
 
 2. **Defensive parsing** (Lecture 03): AI replies often add "Here you go!" or ```` ```json ```` fences. The checker keeps only the part from the first `{` to the last `}`.
 3. **One function, reused everywhere.** `check_reply(story, reply_text)` will also be used by the runner in Lecture 10.
-4. **Code checks the contract; people check the meaning.** A reply can pass every rule and still contain an invented value. That's Lecture 10's human review.
+4. **Code checks the R rules; people check the H rules.** A reply can pass R1–R5 and still contain an invented value. That's Lecture 10's human review (H1–H4).
 
 ## Worked Example: `check_reply.py`
 
@@ -498,42 +505,55 @@ Add:
     problems = []
     if reply["story_id"] != story["story_id"]:
         problems.append("R1: story_id does not match the story")
-    story_acs = {ac["id"] for ac in story["acceptance_criteria"]}
-    covered = {ac for tc in reply["test_cases"] for ac in tc.get("ac_ids", [])}
-    asked = {q.split(":")[0].strip() for q in reply["open_questions"]}
-    for ac in sorted(covered - story_acs):
-        problems.append(f"R2: {ac} is not in the story (invented)")
+
+    story_acs = [ac["id"] for ac in story["acceptance_criteria"]]   # e.g. AC1, AC2, AC3, AC4
+    covered = []                                                     # AC ids used by the test cases
+    for tc in reply["test_cases"]:
+        for ac in tc.get("ac_ids", []):
+            if ac not in covered:
+                covered.append(ac)
+    asked = []                                                       # AC ids the questions start with
+    for question in reply["open_questions"]:
+        asked.append(question.split(":")[0].strip())
+
+    for ac in covered:
+        if ac not in story_acs:
+            problems.append(f"R2: {ac} is not in the story (invented)")
     if len(reply["test_cases"]) > story["max_cases"]:
         problems.append(f"R3: {len(reply['test_cases'])} test cases, maximum is {story['max_cases']}")
-    for ac in sorted(story_acs - covered - asked):
-        problems.append(f"R4: {ac} has no test case and no open question")
+    for ac in story_acs:
+        if ac not in covered and ac not in asked:
+            problems.append(f"R4: {ac} has no test case and no open question")
 ```
 
 **What this code does, rule by rule:**
 
 - **R1:** compares the two story IDs.
-- Three **sets** (collections without duplicates) make the other rules easy:
-  - `story_acs`: the AC ids in the story, e.g. {AC1, AC2, AC3, AC4}
-  - `covered`: the AC ids used in the test cases
+- Three **lists** make the other rules easy:
+  - `story_acs`: the AC ids in the story, e.g. `["AC1", "AC2", "AC3", "AC4"]`
+  - `covered`: the AC ids used in the test cases (`if ac not in covered` stops duplicates)
   - `asked`: the AC ids that open questions start with (`"AC4: What…".split(":")[0]` gives `"AC4"`)
-- **R2:** `covered - story_acs` = AC ids in the reply that aren't in the story, i.e. **invented**.
+- **R2:** an AC id that the test cases use but that **isn't** in the story was **invented**.
 - **R3:** counts the test cases and compares with `max_cases`.
-- **R4:** `story_acs - covered - asked` = ACs with **no** test case **and** no question, i.e. **forgotten**.
-- `sorted(...)` keeps the order the same every time.
+- **R4:** an AC id from the story that is **neither** covered **nor** asked about was **forgotten**.
+- Every check is the same idea: `x in some_list` asks "is x in the list?", and `not in` asks the opposite.
 
-### Step 4 (📝 Editor): Quality rule Q1, and return the result
+### Step 4 (📝 Editor): Rule R5, and return the result
 
 Add:
 
 ```python
-    # Step 4: a quality rule - expected results must be exact
+    # Step 4: R5 - expected results must be exact
     for tc in reply["test_cases"]:
-        if any(word in tc.get("expected_result", "").lower() for word in VAGUE_WORDS):
-            problems.append(f"Q1: {tc.get('id', '?')} has a vague expected result")
+        result = tc.get("expected_result", "").lower()
+        for word in VAGUE_WORDS:
+            if word in result:
+                problems.append(f"R5: {tc.get('id', '?')} has a vague expected result")
+                break
     return problems
 ```
 
-**What this code does:** for each test case, checks whether the expected result contains any vague word. `.lower()` makes "Works" and "works" the same. `tc.get(..., "")` avoids a crash if a field is missing. Finally, the function returns the list of problems.
+**What this code does:** for each test case, looks for each vague word in the expected result. `.lower()` makes "Works" and "works" the same. `break` stops after the first vague word, so each test case is reported only once. `tc.get(..., "")` avoids a crash if a field is missing. Finally, the function returns the list of problems.
 
 ### Step 5 (📝 Editor, then 💻 Terminal): Try it on one reply
 
@@ -558,6 +578,9 @@ python check_reply.py
 ```
 
 ### Consolidated File: `check_reply.py`
+
+<details>
+<summary><strong>👉 Click to show the whole file (the same code as Steps 1–5)</strong></summary>
 
 ```python
 import json
@@ -584,20 +607,33 @@ def check_reply(story, reply_text):
     problems = []
     if reply["story_id"] != story["story_id"]:
         problems.append("R1: story_id does not match the story")
-    story_acs = {ac["id"] for ac in story["acceptance_criteria"]}
-    covered = {ac for tc in reply["test_cases"] for ac in tc.get("ac_ids", [])}
-    asked = {q.split(":")[0].strip() for q in reply["open_questions"]}
-    for ac in sorted(covered - story_acs):
-        problems.append(f"R2: {ac} is not in the story (invented)")
+
+    story_acs = [ac["id"] for ac in story["acceptance_criteria"]]   # e.g. AC1, AC2, AC3, AC4
+    covered = []                                                     # AC ids used by the test cases
+    for tc in reply["test_cases"]:
+        for ac in tc.get("ac_ids", []):
+            if ac not in covered:
+                covered.append(ac)
+    asked = []                                                       # AC ids the questions start with
+    for question in reply["open_questions"]:
+        asked.append(question.split(":")[0].strip())
+
+    for ac in covered:
+        if ac not in story_acs:
+            problems.append(f"R2: {ac} is not in the story (invented)")
     if len(reply["test_cases"]) > story["max_cases"]:
         problems.append(f"R3: {len(reply['test_cases'])} test cases, maximum is {story['max_cases']}")
-    for ac in sorted(story_acs - covered - asked):
-        problems.append(f"R4: {ac} has no test case and no open question")
+    for ac in story_acs:
+        if ac not in covered and ac not in asked:
+            problems.append(f"R4: {ac} has no test case and no open question")
 
-    # Step 4: a quality rule - expected results must be exact
+    # Step 4: R5 - expected results must be exact
     for tc in reply["test_cases"]:
-        if any(word in tc.get("expected_result", "").lower() for word in VAGUE_WORDS):
-            problems.append(f"Q1: {tc.get('id', '?')} has a vague expected result")
+        result = tc.get("expected_result", "").lower()
+        for word in VAGUE_WORDS:
+            if word in result:
+                problems.append(f"R5: {tc.get('id', '?')} has a vague expected result")
+                break
     return problems
 
 if __name__ == "__main__":
@@ -610,6 +646,8 @@ if __name__ == "__main__":
     for problem in problems:
         print(" -", problem)
 ```
+
+</details>
 
 ## Checkpoint
 
@@ -630,14 +668,14 @@ Notice the checker **ignored** the "Here are the test cases" line and the ```` `
 | Story | Result |
 |---|---|
 | US-311 | `PASS` (but look at it: is "2 seconds" in the story? You'll come back to this in Lecture 10) |
-| US-312 | `FAIL` · Q1: TC-312-02 has a vague expected result |
+| US-312 | `FAIL` · R5: TC-312-02 has a vague expected result |
 
 ## Your Turn
 
 1. **(In class, 3 min)** In the `if __name__ == "__main__":` block, change **both** `US-205` file names to `US-312` and run it again. Then do the same for `US-311`. Write down the results.
 2. **(After class)** Paste Reply A from Lecture 08, Topic 3 into a file `replies/v1/test-A.txt`, point the bottom block at it (with `stories/US-312.json`), and run the checker. Does it find the same four problems you found by hand?
-3. **(After class)** Add `"seamlessly"` to `VAGUE_WORDS`. Create a reply that uses it and check that Q1 fires.
-4. **(After class)** 🤖 Ask your AI: *"Explain this Python function line by line for a beginner"* and paste the `check_reply` function. Is its explanation of the three **sets** correct?
+3. **(After class)** Add `"seamlessly"` to `VAGUE_WORDS`. Create a reply that uses it and check that R5 fires.
+4. **(After class)** 🤖 Ask your AI: *"Explain this Python function line by line for a beginner"* and paste the `check_reply` function. Is its explanation of the three **lists** (`story_acs`, `covered`, `asked`) correct?
 
 ## Common Problems
 
@@ -653,21 +691,21 @@ Notice the checker **ignored** the "Here are the test cases" line and the ```` `
 ## Lecture Wrap-Up: Quick Check
 
 1. Why does every instruction rule get an ID?
-2. Name two instruction rules that only a **human** can check.
+2. Name two rules that only a **human** can check.
 3. What does `build_prompts.py` produce, and where does it save it?
 4. Which step of the agent do **you** still do by hand?
 5. A reply has `"test_cases": []`. Does the required-fields check fail? Why?
-6. What does `story_acs - covered - asked` find?
+6. In the R4 loop, what does `ac not in covered and ac not in asked` find?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
-1. So you can talk about rules precisely and link each one to the check that tests it.
-2. Any two of: G1 (no invented facts), B1 (boundaries), M1 (exact messages), F1 (ID format, unless you add a code check).
+1. So you can talk about rules precisely, and so each rule has the same ID in the instructions, the contract and the checks.
+2. Any two of: H1 (nothing invented), H2 (boundaries), H3 (exact messages), H4 (no invented measurements).
 3. One full prompt per story (instructions + examples + filled template), saved in `prompts/v1/`.
 4. Paste each prompt into a new chat in the AI tool, and save the reply in `replies/v1/`.
 5. No. The field is **present** but **empty**, which the contract allows.
-6. ACs that have **no test case and no open question**: forgotten ACs (rule R4).
+6. ACs from the story that have **no test case and no open question**: forgotten ACs (rule R4).
 
 </details>
 
@@ -677,18 +715,18 @@ Notice the checker **ignored** the "Here are the test cases" line and the ```` `
 
 | Term | Meaning |
 |---|---|
-| **Rule ID** | A short label for an instruction rule (G1, B1, F2…) |
-| **Rule map** | A table linking each instruction rule to the check that tests it |
+| **Rule ID** | A short label for a rule, the same everywhere: **R** = checked by the script (R1–R5), **H** = checked by a human (H1–H4) |
+| **Rule map** | A table showing where each rule lives in the instructions and who checks it |
 | **Version** | A label (v1, v1.1) that says exactly which instructions were used |
 | **`string.Template`** | Python's built-in tool for filling `$placeholders` |
 | **Function** | A named, reusable block of code, such as `build_prompts(version)` |
 | **`if __name__ == "__main__":`** | "Run this part only when this file is started directly" |
 | **Defensive parsing** | Keeping only the JSON part of a reply and handling broken JSON safely |
-| **Set** | A Python collection without duplicates; `a - b` gives the items in `a` but not in `b` |
+| **`in` / `not in`** | Asks whether a value is (or isn't) in a list, e.g. `"AC4" in asked` |
 
 ## Summary
 
-- **Instructions v1** are versioned, every rule has an ID, and the **rule map** shows how each rule is checked: by code or by a person.
+- **Instructions v1** are versioned, every rule has its contract ID (R or H), and the **rule map** shows how each rule is checked: by code or by a person.
 - **`build_prompts.py`** fills the template for every story and saves ready-to-paste prompts. **You** run them in your AI tool and save the replies.
-- **`check_reply.py`** checks any reply against the contract: JSON, required fields, R1–R4 and Q1. The same reply always gets the same result.
+- **`check_reply.py`** checks any reply against the contract: JSON, required fields and R1–R5. The same reply always gets the same result.
 - Next lecture: run everything together, add human review, and **improve** the agent.
