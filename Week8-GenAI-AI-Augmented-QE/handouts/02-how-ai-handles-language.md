@@ -653,7 +653,7 @@ Each `.` is a passing test. The timings will differ slightly on your computer.
 5. An AI assistant wrote 10 tests and all of them pass. Is the feature tested properly? What should you do?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. Computers can only do maths with numbers. Once text is numbers, we can measure things like similarity.
 2. It shares **no words** with BUG-104 ("voucher" vs. "coupon", "basket" vs. "cart"). AI that uses **embeddings** (meaning), such as an LLM, catches it.

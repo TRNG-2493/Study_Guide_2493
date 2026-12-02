@@ -697,7 +697,7 @@ Row 5: country 'UK' not allowed
 5. Why shouldn't a test ask the AI for fresh data on every run?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. Each phase uses the previous phase's output. An invented rule becomes a wrong test case, wrong data, a failing test and a false bug (error propagation).
 2. It can find vague words ("fast") and weak obligations ("may"). It can't find **missing behaviour** (like AC4's missing message) or vague phrases that aren't on its list.

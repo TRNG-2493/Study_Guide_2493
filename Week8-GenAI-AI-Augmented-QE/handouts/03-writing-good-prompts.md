@@ -711,7 +711,7 @@ For Step 4, expect something like `Severity: Low | Reason: wrong link, no impact
 5. What's the difference between zero-shot and few-shot prompting? When would you use few-shot?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. Role, task, context, constraints, output format.
 2. Retyping changes details (values, exact messages), so the AI works from the wrong requirement.

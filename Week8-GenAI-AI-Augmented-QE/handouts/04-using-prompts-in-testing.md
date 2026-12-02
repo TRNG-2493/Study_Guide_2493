@@ -622,7 +622,7 @@ Use this five-question check every time, not just for debugging:
 5. An AI "fix" changes the expected value in a test so it passes. When is that acceptable?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. Any three of: hallucination, ignored instruction, wrong maths, outdated knowledge, inconsistency.
 2. **The code** is right here: the requirement says orders under $50.00 are unchanged. You decide by checking the **requirement**, not by trusting either side.

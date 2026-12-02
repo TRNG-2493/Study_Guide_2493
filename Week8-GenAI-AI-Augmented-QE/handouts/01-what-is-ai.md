@@ -684,7 +684,7 @@ Your completed table from Steps 1 and 3 **is** the result: a neuron worked out b
 6. What's the main difference between the predictive ML in today's worked example and Generative AI?
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. **(b)** Deep learning sits inside machine learning, which sits inside AI.
 2. The **correct answer** for an example (for example "flaky" or "real defect").

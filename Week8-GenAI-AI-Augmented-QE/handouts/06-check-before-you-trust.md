@@ -646,7 +646,7 @@ It happens. What matters is acting quickly and honestly:
 5. Name three things you must redact before pasting a log into an AI tool.
 
 <details>
-<summary>Answers</summary>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
 1. It passes for **any** non-empty result, so it can't catch a wrong message. Prove it with the **"break it" check**: break the feature and see that the test still passes.
 2. Any two of: `get_by_role`, `get_by_label`, `get_by_text` (also `get_by_placeholder`).
