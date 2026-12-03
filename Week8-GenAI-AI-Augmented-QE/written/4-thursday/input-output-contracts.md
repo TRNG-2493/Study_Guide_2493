@@ -1,113 +1,38 @@
 # Input/Output Contracts
 
+> **Goes with:** Lecture 08, *Agreeing on Inputs and Outputs*, Topic 1 · your `week08/agent` folder.
+> Every file named here is one you build in that folder during Lectures 07–10. This lesson explains the *why*; the handout has the step-by-step *how*.
+
 ## Learning Objectives
 
 By the end of this lesson you will be able to:
 
-- **Define** an input/output contract and explain who relies on it.
-- **Write** both sides of TestCaseDesigner's contract: what a story looks like going in, and what every reply must look like coming out.
-- **Describe** each field by name, kind, whether it is required, and its rule.
-- **Explain** how the agent says "I can't test this story", and why that is part of the contract.
-- **Write** stories as JSON data files, and fix the most common JSON errors.
-
----
+- **Explain** what an input/output contract is and who relies on it.
+- **Read** `contract.md` and answer questions about valid input and output from it alone.
+- **Explain** how the agent says "I can't", and why that must be part of the contract.
+- **Write** a story as a JSON data file that follows the input contract.
+- **Explain** why a contract matters more for an AI agent than for ordinary code.
 
 ## Why This Matters
 
-In *Agent Instructions* the output format was a few lines of text: "Reply with ONE JSON object... Keys: story_id, status, test_cases, open_questions". That was enough to test the idea. It is not enough to build on.
+In Lecture 07 the output format was a few lines in the instructions. That's enough for the AI to try, but not enough for anyone to check. Is a reply with `"status": "done"` valid? Can `test_cases` be empty? Can `open_questions` be left out? Different people will answer differently, and so will the checker you write in Lecture 09, unless someone writes the answers down.
 
-Tomorrow, three different things will depend on the agent's format: a program that builds the prompts, a program that checks every reply, and a person who reviews the results. If each of them has a slightly different idea of what a "valid reply" is, they will disagree, and nobody will know who is right. Can `test_cases` be empty? Is `open_questions` optional? What exactly are the allowed `status` values? A few lines of text leave these open.
-
-An **input/output contract** answers them, in writing, once. It is the **definition of "a valid answer"** that every check is built from.
-
-Contracts are an old and proven idea in software. The computer scientist Bertrand Meyer coined the term **design by contract** in connection with his design of the Eiffel programming language, first described in articles from 1986: software components should have precise, verifiable specifications of what they expect and what they guarantee ([Wikipedia](https://en.wikipedia.org/wiki/Design_by_contract)).
-
-Testers meet the idea today in **contract testing**: tools such as Pact use contract tests to check that messages between applications conform to a shared understanding documented in a contract ([Pact docs](https://docs.pact.io/)). TestCaseDesigner's contract is a simple version of the same thing: a shared, written agreement about what goes in and what must come out.
-
-> **Using this with the handout:** this lesson goes deeper into **Handout 08, Topic 1**. It uses the same `contract.md`, the same input and output tables, the same "I can't" rule, the same three story files and the same checkpoint questions.
-
----
+A **contract** is that written answer. It defines a valid story going in and a valid reply coming out, field by field. Every later piece of the agent is built from it: the instructions point to it, `check_reply.py` checks it, and the reviewer judges against it. When the AI's answers vary from run to run, the contract is the one thing that doesn't.
 
 ## The Concept
 
-### 1. What Is an Input/Output Contract?
+### 1. What a contract is
 
-An **input/output contract** is a written agreement about **what an agent receives** (the input) and **what it must return** (the output): which fields, what kind of values, what is required and what is allowed.
-
-Everyone who builds or uses the agent relies on it:
-
-| Who | How they use the contract |
-|---|---|
-| **You, writing the instructions** | The Output section must describe exactly what the contract says |
-| **The prompt builder** (tomorrow) | Reads story files that follow the input side |
-| **The reply checker** (tomorrow) | Decides "valid" or "not valid" from the output side |
-| **The tester reviewing results** | Knows what every field means and what to expect |
-| **Anyone using the results later** | Can rely on the shape without reading the agent's code |
-
-AI answers vary from run to run, which makes the contract more important for an agent than for ordinary code. A normal function returns the same shape every time because its code says so. An AI returns whatever it generates. The contract is how you say, precisely, which of those replies are acceptable.
-
-### 2. Two Sides of the Contract
+An **input/output contract** is a written agreement about **what an agent receives** and **what it must return**: which fields, what kind of values, what's required, and what's allowed.
 
 | Side | Describes | Our version |
 |---|---|---|
 | **Input** | What a story looks like when it goes in | A JSON file in `stories/` |
 | **Output** | What every reply must look like | One JSON object with four fields |
 
-The two sides are linked. Several output rules refer to the input: `story_id` must be **the same** as the input's, and the number of test cases must not exceed the input's `max_cases`. That is why both sides live in one document.
+**Analogy: an electrical socket standard.** A lamp maker and a socket maker never meet. Both build to the same written standard: pin shape, spacing, voltage. Any lamp fits any socket. If one side changes the spacing without updating the standard, nothing fits, and both sides "passed their own tests".
 
-If you have tested an API, this will feel familiar. An API's documentation describes the request (input) and the response (output) for each endpoint, and API tests check that real responses match. Our contract is the same idea, for an AI agent.
-
-### 3. Describing a Field
-
-For **every** field, a contract states four things:
-
-| Property | Question it answers | Example for `max_cases` |
-|---|---|---|
-| **Name** | What is it called, exactly? | `max_cases` |
-| **Kind** | What type of value? | number |
-| **Required?** | Must it always be there? | yes |
-| **Rule** | What does a valid value look like? | The most test cases the agent may return |
-
-The kinds we use are the basic JSON types you met on Tuesday in *Format Locking*:
-
-| Kind | JSON form | Example |
-|---|---|---|
-| **text** (string) | In double quotes | `"US-205"` |
-| **number** | No quotes | `5` |
-| **list** (array) | Square brackets | `["AC1", "AC2"]` |
-| **object** | Curly braces, named fields | `{"id": "AC1", "text": "..."}` |
-
-Exact names matter. To a program, `story_id`, `storyId` and `story-id` are three different fields. A contract that says `story_id` means **only** `story_id`. Kinds matter just as much: `"max_cases": "5"` (text) is not the same as `"max_cases": 5` (a number). A program that compares the number of test cases with `max_cases` will fail, or quietly give the wrong answer, if the kind is wrong. You saw the same problem with ages written as text in *AI-Generated Test Data* on Wednesday.
-
-### 4. The Agent Must Be Able to Say "I Can't"
-
-The third key idea in the handout is the most unusual: **the contract includes a way to refuse.**
-
-When a story is too vague to test, like US-311 ("search results should appear fast"), the honest answer is "I can't write test cases for this yet". If the contract has no way to say that, the agent has two options: break the contract (reply with free text) or obey it with invented content ("within 2 seconds"). You saw the second happen in *Prompt Templates*.
-
-So the contract defines the refusal precisely:
-
-- `status` is `"needs_clarification"`,
-- `test_cases` is an **empty list** `[]`,
-- and `open_questions` holds one question per problem, each starting with its AC id.
-
-This makes "I can't" a **valid, checkable answer**, not a failure. A program can recognise it, count it and report it: *"US-311: needs clarification, 1 question"*. That is far more useful than an invented test case nobody can trust. It is also the agent version of what you did by hand on Wednesday: when a requirement is untestable, ask the BA a question instead of guessing.
-
-### 5. The Story Becomes a Data File
-
-The last key idea is practical. Code cannot read "US-205 Apply coupon..." from a handout. It **can** read a **JSON file** that follows the input contract. So each story is written as a file in the `stories` folder, one file per story.
-
-Writing stories as data has benefits beyond code:
-
-- Every story has **exactly** the fields the contract requires, so nothing is forgotten.
-- The ACs are a **list**, each with an `id` and `text`, so they can be counted and matched.
-- Adding a story means adding a file, without touching the instructions or the template.
-
-### 6. Worked Example: Write `contract.md` and the Story Files
-
-#### Step 1 (Editor): The input side
-
-Create `contract.md` in your `agent` folder:
+### 2. The input side
 
 ```text
 # TestCaseDesigner contract - v1
@@ -121,13 +46,9 @@ Create `contract.md` in your `agent` folder:
 | max_cases           | number | yes       | The most test cases the agent may return  |
 ```
 
-Each row answers the four questions from section 3. Notice the rule for `acceptance_criteria`: **at least 1**. A story with no criteria cannot be tested, so it is not a valid input at all. That rule protects the agent from being asked to do the impossible.
+Each row answers four questions: what is it called, what kind of value, must it be there, and what does valid look like? A story that breaks the input side shouldn't reach the AI at all: there's no point asking for test cases for a story with no criteria.
 
-The title says **v1**. Contracts change, and a version number tells everyone which agreement a file follows.
-
-#### Step 2 (Editor): The output side
-
-Add:
+### 3. The output side
 
 ```text
 ## Output: one JSON object, and nothing else
@@ -142,13 +63,11 @@ Each test case has: id (e.g. TC-205-01), title, ac_ids (a list, e.g. ["AC1"]),
 type (positive, negative or boundary), steps (a list), expected_result.
 ```
 
-Notice "**may be empty**" twice. When the agent cannot produce tests, `test_cases` is `[]`, which is very different from the field being **missing**. An empty list says "I looked, and there are none". A missing field says "this reply is broken". *Required Fields and Validation Rules*, later today, explains this difference in detail.
+Notice "**may be empty**". Every field is **required**, but a list may have nothing in it. That difference (missing versus empty) is the subject of Topic 3.
 
-Notice also that every output field is **required**. That is a deliberate choice: a checker never has to wonder whether a missing `open_questions` means "no questions" or "the AI forgot". It always means "broken".
+Notice also the first rule: the output `story_id` must be **the same as the input's**. That rule can only be checked by looking at both sides together. Topic 3 turns rules like it into R1–R5.
 
-#### Step 3 (Editor): How the agent says "I can't"
-
-Add:
+### 4. Saying "I can't"
 
 ```text
 ## Saying "I can't"
@@ -156,13 +75,18 @@ If no criterion can be tested: status = "needs_clarification", test_cases = [],
 and one open question per problem, starting with the AC id (e.g. "AC1: ...").
 ```
 
-Three lines, and every part of them is checkable: the status value, the empty list, and the question prefix.
+This section is what makes honest refusal **valid**. Without it, a reply with no test cases might look like a failure, and an AI "trying to please" would invent tests for US-311's "fast" search instead. With it, the honest answer has a defined shape:
 
-#### Step 4 (Editor): Write the stories as data files
+```json
+{"story_id": "US-311", "status": "needs_clarification", "test_cases": [],
+ "open_questions": ["AC1: What is the maximum time, in seconds, for search results to appear?"]}
+```
 
-Create three files in the `stories` folder. Type them exactly as shown; tomorrow's code will read them.
+A contract that only describes success pushes the agent to fake success.
 
-**`stories/US-205.json`**
+### 5. The story becomes a data file
+
+Code can't read "US-205 Apply coupon..." from a handout table, but it can read a JSON file that follows the input contract. `stories/US-205.json`:
 
 ```json
 {
@@ -178,296 +102,103 @@ Create three files in the `stories` folder. Type them exactly as shown; tomorrow
 }
 ```
 
-**`stories/US-311.json`**
+Inside a JSON string, a double quote is written as `\"`. The three stories each test the agent differently: **US-205** has a boundary and an incomplete AC (AC4), **US-311** is too vague to test, and **US-312** has a whole-number boundary (10 items versus 9).
 
-```json
-{
-  "story_id": "US-311",
-  "title": "Fast search",
-  "acceptance_criteria": [
-    {"id": "AC1", "text": "Search results should appear fast."}
-  ],
-  "max_cases": 3
-}
-```
+### 6. Who relies on the contract
 
-**`stories/US-312.json`**
+- **You, writing the instructions.** The Output section says the same thing as the contract's output table, in words the AI reads.
+- **`check_reply.py`** (Lecture 09). Its list of required fields and its rules come straight from the contract.
+- **`build_prompts.py`** (Lecture 09). It reads `story_id`, `title`, `max_cases` and `acceptance_criteria` from each story file, so the input side must be right.
+- **The reviewer** (Lecture 10). When a reply looks odd, the contract decides whether it's actually wrong.
 
-```json
-{
-  "story_id": "US-312",
-  "title": "Free gift wrap",
-  "acceptance_criteria": [
-    {"id": "AC1", "text": "Orders of 10 or more items get free gift wrap."},
-    {"id": "AC2", "text": "Orders under 10 items show \"Add 10 items for free gift wrap\"."}
-  ],
-  "max_cases": 3
-}
-```
+If any of them disagrees with the contract, the contract wins, and the other one is fixed.
 
-**Why these three?** Each one tests the agent differently. **US-205** has a boundary and an incomplete AC (AC4). **US-311** is too vague to test. **US-312** has a boundary with whole numbers (10 vs 9). Together they cover the three situations the agent must handle: a normal story, an impossible one, and a different kind of boundary.
+### 7. Why agents need contracts more than ordinary code
 
-Look at AC2 in US-205. Inside a JSON string, a double quote is written as `\"`. Without the backslash, the quote would **end** the string early, and the file would break. This is called **escaping**: the backslash tells JSON "this quote is part of the text".
+An ordinary function returns the same shape every time because its code says so. An AI's reply is **generated**: the same prompt can produce a table today and JSON tomorrow, a missing field, an extra sentence, a status nobody defined. You can't fix that by reading the AI's code, because there isn't any. The contract is the only fixed point, and the checker enforces it on every reply.
 
-### 7. Checking the Story Files
+### 8. Reading the contract alone
 
-Before tomorrow's code reads your story files, it helps to check that they are valid JSON. Python's built-in `json` module can do it. This short script, `check_story_files.py`, loads every file in `stories/` and prints a one-line summary of each. You do not need to run it today, but it shows what tomorrow's code will see:
+The handout's checkpoint asks four questions you should be able to answer from `contract.md` without asking anyone:
 
-```python
-import json
-from pathlib import Path
-
-for path in sorted(Path("stories").glob("*.json")):
-    try:
-        story = json.loads(path.read_text())
-    except json.JSONDecodeError as error:
-        print(f"{path.name}: NOT valid JSON - {error}")
-        continue
-    ac_ids = [ac["id"] for ac in story["acceptance_criteria"]]
-    print(f"{path.name}: {story['story_id']}, {len(ac_ids)} AC(s) {ac_ids}, max {story['max_cases']}")
-```
-
-With the three files typed correctly, it prints:
-
-```text
-US-205.json: US-205, 4 AC(s) ['AC1', 'AC2', 'AC3', 'AC4'], max 5
-US-311.json: US-311, 1 AC(s) ['AC1'], max 3
-US-312.json: US-312, 2 AC(s) ['AC1', 'AC2'], max 3
-```
-
-**What this code does:**
-
-- `Path("stories").glob("*.json")` finds every `.json` file in the folder; `sorted` keeps the order predictable.
-- `json.loads(...)` turns the file's text into Python data. If the text is not valid JSON, it raises a `JSONDecodeError`, which the `except` catches and reports instead of crashing.
-- `[ac["id"] for ac in ...]` collects the AC ids from the list, so you can see at a glance that every AC was typed.
-
-The useful part is the error messages. Here is what Python prints for the four mistakes students make most often, tested on Python 3.13:
-
-| Mistake | Example | Message |
-|---|---|---|
-| Missing comma between fields | `"title": "Fast search"` with no comma | `Expecting ',' delimiter: line 4 column 3` |
-| Extra comma after the last item | `"max_cases": 3,` then `}` | `Illegal trailing comma before end of object: line 7 column 17` |
-| A plain quote inside a string | `show "Coupon code not recognised".` without `\` | `Expecting ',' delimiter: line 7 column 48` |
-| Single quotes | `'title': ...` | `Expecting property name enclosed in double quotes: line 3 column 3` |
-
-Two things to know about these messages. First, the **line and column** tell you where Python got confused, which is usually at or just **after** the real mistake. For the missing comma, Python reports line 4, the line **after** the title, because that is where it expected a comma and found something else.
-
-Second, messages vary a little between Python versions. On Python 3.10, the trailing comma gives `Expecting property name enclosed in double quotes` instead. If a message seems strange, look at the reported line and the line before it.
-
-The plain-quote row shows why the handout's escaping tip matters. A missing backslash does not produce a message about quotes; it produces a message about a **missing comma**, because JSON thinks the string ended and expects the next field. Error messages describe what the reader expected, not what you did wrong.
-
-### 8. The Test Case Fields, in Detail
-
-The output table describes the four top-level fields. The line underneath it, "Each test case has...", describes the six fields inside every test case. Written out with the same four properties, they look like this:
-
-| Field | Kind | Required? | Rule |
-|---|---|---|---|
-| `id` | text | yes | `TC-` + the story's 3-digit number + `-` + 2 digits, e.g. `TC-205-01` |
-| `title` | text | yes | A short description of what the case checks |
-| `ac_ids` | list of text | yes | Each item is an AC id **from this story**, e.g. `["AC1"]` |
-| `type` | text | yes | `positive`, `negative` or `boundary` |
-| `steps` | list of text | yes | The actions a tester takes, in order |
-| `expected_result` | text | yes | The exact outcome that decides pass or fail |
-
-Two rules here reach back to the input. The `id` uses the **story's** number, so `TC-205-01` belongs to US-205 and a reply for US-205 containing `TC-312-01` is suspicious. And `ac_ids` must use ids **from this story**, so a test case for "AC3" in a reply for US-312, which only has AC1 and AC2, is an invented requirement. Rules like these, which compare the reply with the story, are the subject of *Required Fields and Validation Rules* later today.
-
-Notice also that `ac_ids` is a **list**, not a single value. One test case can cover two criteria, for example a single checkout that checks an amount rule from one AC and a message rule from another. Making it a list from the start means the contract does not need to change when that happens.
-
-### 9. Checking a Reply Against the Contract
-
-Take the typical US-311 mistake from *Prompt Templates*:
-
-```json
-{"story_id": "US-311", "status": "ok", "test_cases": [
- {"id": "TC-311-01", "title": "Search results appear within 2 seconds", "ac_ids": ["AC1"],
-  "type": "positive", "steps": ["Open the search page", "Search for \"shoes\""],
-  "expected_result": "Results are displayed within 2 seconds"}
-], "open_questions": []}
-```
-
-Check it against the output side, row by row:
-
-| Contract line | Result |
+| Question | Answer |
 |---|---|
-| `story_id` is the same as the input | ✅ `US-311` |
-| `status` is "ok" or "needs_clarification" | ✅ `ok` is allowed |
-| `test_cases` is a list | ✅ |
-| `open_questions` is a list | ✅ (empty, which is allowed) |
-| Every test case has all six fields | ✅ |
-| `id` follows `TC-311-xx` | ✅ |
-| `ac_ids` uses ids from the story | ✅ `AC1` |
-| `type` is one of three values | ✅ `positive` |
+| Can `test_cases` be an empty list? | **Yes**, for example when status is `needs_clarification` |
+| Can `open_questions` be left out of a reply? | **No**: it's required (but may be empty) |
+| A reply says `"status": "done"`. Valid? | **No**: only `"ok"` or `"needs_clarification"` |
+| How does the agent say "this story is too vague"? | `status: "needs_clarification"`, empty `test_cases`, a question starting `AC1:` |
 
-**It passes every line.** And it is still wrong: "2 seconds" is invented, and the agent should have refused.
+If a question about a reply can't be answered from the contract, the contract has a gap. Add a row or a sentence; don't leave it to each person's judgement.
 
-This is not a flaw in the contract. It shows what a contract **is**: a definition of acceptable **shape and values**, not a judge of meaning. The contract says what a valid refusal looks like, but it cannot force the AI to refuse when it should. Catching the invented value needs something else: a rule that reads the reply **together with** the story, or a person. You will meet both later today and tomorrow.
+### 9. Contracts change too
 
-### 10. What a Contract Does Not Do
+The heading says `v1`. If the team later adds a field (a `priority` on each test case, say), the contract gets a new version, and the instructions, the checker and the examples change with it. Adding a field is usually safe for anyone who ignores unknown fields; renaming or removing one breaks everyone who reads it. That's why changes are written down, not made quietly.
 
-Three limits are worth stating plainly, so nobody expects too much:
+**An illustrative scenario** (invented for this course): two testers on a team each wrote a checker for their agent's replies. One treated an empty `open_questions` as an error, the other as fine. The same reply passed one checker and failed the other, and the team spent a sprint arguing about whose checker was "right". There was no contract. Writing one took an hour and ended the argument.
 
-- **It does not make the AI obey.** The contract is a description. The instructions and examples are what persuade the AI to follow it, and the checker is what finds out whether it did.
-- **It does not define good tests.** A reply with six fields in every test case can still have weak expected results or missing boundaries. Quality rules live in the instructions and the human checklist.
-- **It does not check meaning.** As section 9 shows, a reply can match every line and still contain an invented value.
+### 10. Common mistakes and how to spot them
 
-What the contract **does** do is make every other check possible. A checker needs to know what "valid" means before it can say "not valid". A reviewer needs to know what each field means before judging its content. The contract is the foundation the other checks stand on.
-
-### 11. Answering Questions from the Contract
-
-A contract is useful only if it answers questions without anyone needing to ask the author. The handout's checkpoint tests exactly that:
-
-| Question | Answer from the contract | Where it says so |
-|---|---|---|
-| Can `test_cases` be an empty list? | **Yes**, for example when status is `needs_clarification` | Output table: "May be empty" |
-| Can `open_questions` be left out of a reply? | **No**: it is required, but may be empty | Output table: "yes", "May be empty" |
-| A reply says `"status": "done"`. Valid? | **No**: only `"ok"` or `"needs_clarification"` | Output table, status rule |
-| How does the agent say "this story is too vague"? | `status: "needs_clarification"`, empty `test_cases`, a question starting `AC1:` | "Saying I can't" section |
-
-Every answer points to a specific line. That is the test of a good contract: **every question about validity has one answer, and you can point to where it is written.** If you find yourself saying "I think..." about a field, the contract needs another line.
-
-### 12. Contract First
-
-Notice the order of work this week: the contract is written **before** the checker and before the final instructions. That order is deliberate, and it is common in software teams, sometimes called **contract-first** design. Write down what must be true, then build the pieces that produce and check it.
-
-The contract also shows what a change will affect. Suppose the team decides each test case needs a `priority` field:
-
-| File | Change needed |
-|---|---|
-| `contract.md` | Add `priority` to the test case fields, with its allowed values |
-| Instructions | Add `priority` to the Output section |
-| Examples | Add `priority` to every example reply |
-| Checker (tomorrow) | Check that `priority` is present and allowed |
-
-One line in the contract leads to four changes. Without the contract, someone would update the instructions and forget the examples, and the AI would receive mixed signals: the instructions asking for `priority`, the examples showing replies without it. With the contract as the single source of truth, the list of files to update is clear. This is also when the version number changes: the new agreement becomes **v2**.
-
-### 13. Common Problems
-
-| Problem | Why it happens | What to do |
-|---|---|---|
-| Story file breaks later with "Expecting ',' delimiter" | A missing comma between fields, or a plain quote inside a string | Look at the reported line and the line before it; compare with the handout character by character |
-| Quotes inside the AC text break the file | A plain `"` inside a JSON string ends the string | Write it as `\"`, as in US-205's AC2 |
-| A reply passes the contract but is still wrong | The contract checks shape and values, not meaning | Use the validation rules and the human checklist as well |
-| `test_cases` uses another story's number, such as `TC-312-01` in a US-205 reply | The AI copied an ID pattern from somewhere else | The `id` rule ties every ID to this story's number |
-| A field name does not match the contract | `storyId` or `story-id` instead of `story_id` | Copy names from the contract, never retype them from memory |
-| The instructions and the contract disagree | One was changed without the other | Treat the contract as the source of truth, and update everything it lists |
-
----
+- **Only the happy path.** Symptom: invented tests for vague stories. Fix: a defined "I can't" shape.
+- **Missing and empty treated alike.** Symptom: valid refusals rejected, or broken replies accepted. Fix: "required" and "may be empty" as separate columns.
+- **A contract nobody checks.** Symptom: replies that break it reach testers. Fix: `check_reply.py` built from it (Lecture 09).
+- **Broken story files.** Symptom: "Expecting ',' delimiter". Fix: commas between fields, none after the last, `\"` inside strings.
+- **Rules only in people's heads.** Symptom: two reviewers disagree on the same reply. Fix: write the answer into the contract.
 
 ## Practice Exercises
 
-1. **Which line? (paper, 5 min).** A reply contains 7 test cases for US-205. Which line of the contract does that break? Hint: look at the input side as well as the output side.
+All exercises use your `week08/agent` folder after Topic 1. ✍️ means pen and paper; 🤖 means your AI tool, in a new chat.
 
-2. **Write US-313 (editor, 10 min).** Write `stories/US-313.json` for: *US-313 Track an order. AC1: Guests can track an order by entering its order number. AC2: An unknown order number shows "Order not found".* Use `"max_cases": 3`. Remember the escaped quotes in AC2.
+**Exercise 1: Valid or not? (easy, ✍️).** Using only `contract.md`, decide whether each reply is valid, and quote the row that decides: (a) 7 test cases for US-205; (b) `"open_questions": []` for US-205; (c) no `open_questions` field at all; (d) `"status": "needs_clarification"` with two test cases.
 
-3. **Ask for an example reply (AI tool, 15 min).** Follow this week's four steps:
-   - **Prompt:** paste your `contract.md` into your AI tool and ask: *"Write one valid example reply for story US-312 that follows this contract."*
-   - **Review:** check its reply against **every** row of your output table, and the test case fields.
-   - **Run:** if you have Python set up, save the reply as a `.json` file and check it loads with `json.loads`.
-   - **Record:** in `prompts.txt`, note any field the AI got wrong or added.
+**Exercise 2: Write a story file (easy, ✍️).** Write `stories/US-313.json` for: *US-313 Track an order. AC1: Guests can track an order by entering its order number. AC2: An unknown order number shows "Order not found".* Use `"max_cases": 3`. Check the quotes and commas.
 
-4. **Break a story file (code, 10 min).** Make a copy of `US-311.json`, remove the comma after the title, and load it with `check_story_files.py` (or `json.loads` in Python). Read the message. Which line does it report, and why is it not the line you changed?
+**Exercise 3: Find the gap (medium, ✍️).** Answer from the contract alone: can two test cases have the same `id`? Can `steps` be an empty list? If the contract doesn't say, write the line you'd add, and say who would check it.
 
----
+**Exercise 4: An AI writes to the contract (medium, 🤖).** Paste `contract.md` into a new chat and ask: *"Write one valid example reply for story US-312 that follows this contract."* Check its reply against every row of the output table. Did it break any row?
+
+**Exercise 5: The refusal (medium, 🤖).** Paste `contract.md`, then US-311's story, and ask for a reply that follows the contract. Did it use the "I can't" shape exactly? If it invented a time limit, which part of the contract did it ignore?
 
 ## Knowledge Check
 
-1. What are the two sides of an agent's contract?
+1. What are the two sides of the agent's contract?
+2. What four things does the contract say about each field?
+3. How does the agent say "I can't test this story"?
+4. Why must "I can't" be part of the contract?
+5. Why is the story written as a JSON file?
+6. Why does an AI agent need a contract more than an ordinary function does?
 
-<details><summary>Answer</summary>
+<details>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
-The input (what a story looks like going in) and the output (what every reply must look like).
-
-</details>
-
-2. What four things does the contract state for every field?
-
-<details><summary>Answer</summary>
-
-Its name, its kind (text, number, list or object), whether it is required, and its rule for valid values.
-
-</details>
-
-3. How does our agent say "I can't test this story"?
-
-<details><summary>Answer</summary>
-
-`status: "needs_clarification"`, an empty `test_cases` list, and open questions starting with the AC id.
+1. The input (what a story looks like) and the output (what every reply must look like).
+2. Its name, the kind of value, whether it's required, and the rule for valid values.
+3. `status: "needs_clarification"`, an empty `test_cases` list, and one open question per problem starting with the AC id.
+4. Otherwise a reply with no test cases looks like a failure, and the agent is pushed to invent tests for a vague story.
+5. Code can read a JSON file that follows the input contract; it can't read a story from a handout.
+6. Its replies are generated and can change shape from run to run; the contract is the only fixed definition of a valid answer.
 
 </details>
-
-4. Why is it useful to make "I can't" a valid answer in the contract?
-
-<details><summary>Answer</summary>
-
-Without it, the agent's only options are to break the format or invent content. A defined refusal is honest, checkable and can be counted and reported.
-
-</details>
-
-5. Can `open_questions` be left out of a reply? Can it be empty?
-
-<details><summary>Answer</summary>
-
-It cannot be left out: it is required. It can be empty, which means the agent has no questions.
-
-</details>
-
-6. Why is the quote in US-205's AC2 written as `\"`?
-
-<details><summary>Answer</summary>
-
-A plain `"` would end the JSON string early and break the file. The backslash escapes the quote, making it part of the text.
-
-</details>
-
-7. The team adds a `priority` field to test cases. Which files must change?
-
-<details><summary>Answer</summary>
-
-The contract, the instructions' Output section, every example reply, and the checker. The contract's version should change too.
-
-</details>
-
-8. The US-311 reply with "within 2 seconds" passes every line of the output contract. What does that tell you about contracts?
-
-<details><summary>Answer</summary>
-
-A contract defines acceptable shape and values, not meaning. Catching an invented value needs a rule that compares the reply with the story, or a person.
-
-</details>
-
----
 
 ## Glossary
 
-- **Input/output contract:** a written agreement on what goes into the agent and what must come out.
-- **Input side / output side:** the parts of the contract describing stories and replies.
-- **Field:** a named value in a JSON object, such as `story_id`.
-- **Kind (type):** what sort of value a field holds: text, number, list or object.
-- **Required field:** a field that must always be present.
-- **Rule (in a contract):** what a valid value looks like.
-- **`needs_clarification`:** the status the agent uses to say "I can't test this story yet".
-- **Escaping:** writing a special character, such as `"` inside a string, as `\"` so it is treated as text.
-- **Design by contract:** Bertrand Meyer's approach of giving software components precise, verifiable specifications.
-- **Contract testing:** testing that messages between systems match a shared, documented contract.
-- **Contract-first:** writing the contract before building the parts that produce and check the data.
-- **Top-level field:** a field directly in the reply object, such as `status`, rather than inside a test case.
-- **Contract version:** a number, such as v1, that changes whenever the agreement changes.
-- **Source of truth:** the one document everyone treats as correct when others disagree.
-
----
+| Term | Meaning |
+|---|---|
+| **Contract** | A written agreement on what goes into the agent and what must come out |
+| **Input side** | The fields a story must have, in `stories/*.json` |
+| **Output side** | The fields every reply must have |
+| **Required** | The field must be present (it may still be empty) |
+| **"I can't" shape** | `needs_clarification`, empty `test_cases`, questions starting with AC ids |
+| **`contract.md`** | The file that holds the contract, version v1 |
 
 ## Summary
 
-- The **contract** defines a valid input (a story file) and a valid output (a reply). It is the definition of "a valid answer" that every check is built from.
-- For every field, state its **name, kind, whether it is required, and its rule**.
-- The contract includes an honest way to say **"I can't"**: `needs_clarification`, an empty list and AC-prefixed questions.
-- Stories become **JSON data files**, so code can read them. Escape quotes inside strings as `\"`.
-- Write the **contract first**, and treat it as the **source of truth** when files disagree.
-
----
+- A **contract** defines a valid story going in and a valid reply coming out, field by field.
+- Every field has a **name, kind, required flag and rule**; "required" and "may be empty" are different things.
+- The contract includes an honest way to say **"I can't"**, so the agent isn't pushed to invent tests.
+- Stories become **JSON files** that code can read.
+- The instructions, the checker and the reviewer all **build from the contract**.
 
 ## Additional Resources
 
-- Pact documentation, *Introduction to contract testing*: https://docs.pact.io/
-- Python documentation, *json — JSON encoder and decoder*: https://docs.python.org/3/library/json.html
-- OpenAI, *Structured Outputs* (how AI providers use a contract-like schema for replies): https://developers.openai.com/api/docs/guides/structured-outputs
+- [Martin Fowler: Contract Test](https://martinfowler.com/bliki/ContractTest.html): agreements between programs, and checking them.
+- [MDN: Working with JSON](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON): JSON syntax, quotes and escaping.

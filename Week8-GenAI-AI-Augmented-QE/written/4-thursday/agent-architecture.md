@@ -1,54 +1,29 @@
 # Agent Architecture
 
+> **Goes with:** Lecture 07, *What Makes an Agent*, Topic 1 · your `week08/agent` folder.
+> Every file named here is one you build in that folder during Lectures 07–10. This lesson explains the *why*; the handout has the step-by-step *how*.
+
 ## Learning Objectives
 
 By the end of this lesson you will be able to:
 
-- **Define** an AI agent, and explain how it differs from a one-off prompt.
-- **Name** the six parts of our agent, TestCaseDesigner, and say what each part is for.
-- **Describe** how the agent runs this week: which steps code does and which step you do in your AI tool.
-- **Match** common problems with one-off prompts to the agent part that fixes each one.
-- **Design** the six parts for a different one-job QE agent.
-
----
+- **Explain** what an AI agent is, and how it differs from a one-off prompt.
+- **Name** the six parts of TestCaseDesigner and the file each one lives in.
+- **Describe** how the agent runs this week: which steps code does, and which step you do.
+- **Apply** the "one agent, one job" idea to an agent of your own.
+- **Point** to where a bad answer can slip in, and which part guards against it.
 
 ## Why This Matters
 
-On Monday to Wednesday you used AI one prompt at a time. You typed a request, read the reply, checked it, and moved on. That works well for a single task. It works badly when the same task comes up again and again, which is how most testing work looks: a new user story arrives every few days, and each one needs test cases.
+From Monday to Wednesday you used AI as a conversation partner: you typed a prompt, read the answer, fixed it and moved on. That's fine for one task on one day. Now imagine ten testers on a team, each asking for test cases in their own words. Monday's cases are a table, Tuesday's are paragraphs, Wednesday's invent a rule about second coupons that nobody wrote down. Nobody can compare the answers, and no program can read them.
 
-Try the same prompt twice and you have already seen the problem. On Tuesday, in *Common Prompt Failure Modes*, two runs of one prompt gave different numbers of test cases, in different formats, with different assumptions. If you cannot predict the shape of the answer, you cannot check it with code, and you cannot compare this week's results with last week's.
-
-An **agent** is the fix. Instead of writing a fresh prompt each time, you build a **package** once: fixed instructions, a fixed input shape, a fixed output format, examples and checks. Then you reuse it for every story.
-
-Agents are one of the fastest-growing areas of AI, and the word is used loosely.
-
-OpenAI's guide for teams building agents defines them as **systems that independently accomplish tasks on your behalf**, and says every agent has three core parts: a **model**, **tools** and **instructions** ([OpenAI](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf)). Anthropic, which builds the Claude models, draws a useful line between **workflows**, where models and tools follow **predefined code paths**, and **agents**, which direct their own steps ([Anthropic](https://www.anthropic.com/engineering/building-effective-agents)). 
-
-By Anthropic's definition, what we build this week is closer to a workflow: our code decides every step. In this course we use "agent" in the broader everyday sense: **an AI model set up to do one job the same way every time.** Both guides also warn against adding complexity you do not need, and suggest that a simpler, more predictable approach is often enough. That is exactly where we start.
-
-> **Using this with the handout:** this lesson goes deeper into **Handout 07, Topic 1**. It uses the same one-off prompt for US-205, the same six parts, the same "how our agent runs" diagram, the same Step 3 answer key and the same folder plan.
-
----
+An **agent** turns a good prompt into something a team can reuse: the wording is written down once, the shape of the answer is agreed, and every answer is checked before anyone uses it. That's this week's goal: build **TestCaseDesigner**, one agent that turns a user story into test cases, the same way every time.
 
 ## The Concept
 
-### 1. What Is an AI Agent?
+### 1. What an AI agent is
 
-An **AI agent**, in this course, is an AI model set up to do **one specific job, the same way every time**. It is a package of:
-
-- fixed **instructions**,
-- an **input template** that you fill with new data each time,
-- a fixed **output format**,
-- a few **examples** of good answers,
-- and **checks** that test every answer.
-
-Our agent is called **TestCaseDesigner**. It has one job: **turn one user story into test cases in a fixed JSON format.**
-
-Notice what the definition does **not** include. An agent is not a different, smarter AI model. It uses the same ChatGPT, Copilot or Claude you have used all week. What changes is everything **around** the model: what you send it, what you expect back, and how you check the result. Building an agent is mostly **careful writing and checking**, not heavy programming. Today's lessons contain no code you need to run.
-
-### 2. One-Off Prompt vs Agent
-
-The handout's comparison:
+An **AI agent** is an AI model set up to do **one specific job, the same way every time**. A one-off prompt is something you type once; an agent is a **package** you build once and reuse.
 
 | | One-off prompt | Agent |
 |---|---|---|
@@ -57,41 +32,45 @@ The handout's comparison:
 | Answer format | Different every time | Fixed (JSON), so code can read it |
 | Checked? | By eye, if at all | Every answer, by a script and a person |
 
-Read the last row as a tester. The real gain of an agent is not that it writes better test cases. It is that its answers are **checkable**. A fixed format means code can check every answer in the same way. Fixed instructions mean a mistake can be traced to a specific rule and fixed once, for every future story.
+**Analogy: a recipe card in a restaurant kitchen.** A home cook makes the dish differently each time. A restaurant writes the recipe down, fixes the plate it goes on, keeps a photo of what a finished plate looks like, and the head chef checks every plate before it leaves. The cooking is the same skill; the card, the plate, the photo and the check are what make it repeatable.
 
-An analogy helps. A one-off prompt is like asking a colleague for help in a corridor: useful, but they will answer differently each time, and nobody writes down what was agreed. An agent is like a **standard operating procedure** with a form to fill in: the same steps, the same form, the same review, every time. You trade a little flexibility for a lot of predictability.
+Building an agent is mostly careful **writing and checking**, not heavy programming. Lectures 07 and 08 have no code at all.
 
-### 3. The Six Parts of Our Agent
+### 2. See the problem first
 
-TestCaseDesigner has six parts. Each one is a file, or part of a file, in your `agent` folder:
+The handout starts with a one-off prompt: "Write test cases for this user story", followed by US-205, pasted into two new chats. The two replies usually differ in almost every way:
 
-| Part | What it does | File in your `agent` folder | Built on |
+- **Count:** often anywhere from 6 to 15 test cases.
+- **Format:** a numbered list, a table, paragraphs.
+- **Assumptions:** at least one run decides what happens with a second coupon ("the second replaces the first"), although AC4 only says "Only one coupon per order".
+
+Nothing here is the AI being bad. It was given no fixed shape, no limit and no permission to say "I don't know". The agent's parts fix exactly those gaps.
+
+### 3. The six parts of TestCaseDesigner
+
+| Part | What it does | File in your `agent` folder | Built in |
 |---|---|---|---|
-| **Role and goal** | Tells the AI who it is and its one job | Top of the instructions | Thursday |
-| **Instructions (rules)** | What it must always or never do | `instructions_draft.md`, later `instructions_v1.md` | Thursday, Friday |
-| **Input template** | The fixed shape every story is sent in | `input_template.txt` | Thursday |
-| **Output format** | The exact JSON it must reply with | Part of the instructions, defined in `contract.md` | Thursday |
-| **Examples** | Good answers to copy the pattern from | `examples.txt` | Thursday |
-| **Checks** | Code and human review of every answer | `check_reply.py` plus a checklist | Friday |
+| **Role and goal** | Tells the AI who it is and its one job | Top of `instructions_v1.md` | Lecture 07 |
+| **Instructions (rules)** | What it must always / never do | `instructions_v1.md` | Lectures 07, 09 |
+| **Input template** | The fixed shape every story is sent in | `input_template.txt` | Lecture 07 |
+| **Output format** | The exact JSON it must reply with | Part of the instructions | Lecture 08 |
+| **Examples** | Good answers to copy the pattern from | `examples.txt` | Lecture 08 |
+| **Checks** | Code and human review of every answer | `check_reply.py` + a checklist | Lectures 09–10 |
 
-Each part answers a question the AI would otherwise have to guess:
+Match the handout's four problems to the parts:
 
-| Part | The question it answers for the AI |
+| Problem with the one-off prompt | Part that fixes it |
 |---|---|
-| Role and goal | Who am I, and what is my one job? |
-| Instructions | What must I always do, and never do? |
-| Input template | Where in this message is the story, and what are its parts? |
-| Output format | What exactly should my answer look like? |
-| Examples | What does a good answer look like in practice? |
-| Checks | (Not for the AI.) How will people know whether this answer is good? |
+| Different format each time | Output format (a fixed JSON shape) |
+| Different number of test cases | Instructions ("at most 5") and the input template (states the maximum) |
+| Invented behaviour for AC4 | Instructions ("don't guess; ask a question") and examples showing how to ask |
+| No way to know if the answer is good | Checks (a script plus a human checklist) |
 
-The last row is different from the others. Checks are not sent to the AI at all. They are for **you**: they turn "it looks fine" into "it passed these rules". You have done this kind of checking all week, with `review_cases.py` and `check_users.py` on Wednesday. Tomorrow you will write a checker for the agent's replies.
+Notice that several problems need **two** parts. A rule in the instructions asks for something; a check makes sure it happened.
 
-Four of the six parts are about **reducing guessing**. Every time the AI has to guess, it might guess differently, or wrongly. The rest of today's lessons are about removing guesses, one part at a time.
+### 4. How our agent runs this week
 
-### 4. How Our Agent Runs This Week
-
-In a fully automated agent, code sends each prompt to an AI model and collects the reply. This week we keep one step **manual**: **you** talk to the AI, in your normal chat tool. Code does everything else:
+Code does everything **except** talk to the AI. You do that step in your AI tool:
 
 ```text
 stories/*.json ──► [CODE] build one prompt per story ──► prompts/v1/US-205.txt
@@ -103,295 +82,128 @@ stories/*.json ──► [CODE] build one prompt per story ──► prompts/v1/
             [CODE] check every reply ──► [CODE] write a results table ──► 👀 YOU review
 ```
 
-Follow one story through the diagram:
+Why keep a person in the middle? Two reasons. It works with any chat tool (ChatGPT, Copilot or Claude), with no API key or extra account. And it shows you every prompt and every reply, so nothing about the agent is hidden. Next week, one small piece of code replaces the two "YOU" steps, and the same agent runs on its own. The parts don't change, only who carries the message.
 
-1. **A story file** (`stories/US-205.json`) holds the story as data. You will write these files in *Input/Output Contracts*.
-2. **Code builds the prompt**: it combines the instructions, the examples and the story into one text file, ready to paste. You will build this tomorrow.
-3. **You paste** that prompt into a **new chat** in your AI tool.
-4. **You save** the AI's reply into a text file.
-5. **Code checks the reply** against the rules in your contract, and **writes a results table**.
-6. **You review** the results, including the things only a person can check.
+### 5. One agent, one job
 
-Why keep the AI step manual? Three reasons. Everyone can follow along with whichever AI tool they have, with no accounts or keys to set up. You **see** every prompt and reply, which is the best way to learn what the agent actually does. And it keeps a person in the loop at the riskiest step, which is a habit from Wednesday's *Human Validation of AI Output*. Next week, one small piece of code can replace the two "YOU" steps, and the agent will run on its own.
+"Design test cases for one story" is a good job. "Do all our testing" isn't. A small job has three advantages:
 
-### 5. One Agent, One Job
+- **It's checkable.** You can write rules for "test cases for one story". You can't for "all our testing".
+- **It's improvable.** When a reply is wrong, there's one set of instructions to fix.
+- **It's reusable.** Another agent (a test-data agent, a script writer) can take TestCaseDesigner's output as its input.
 
-The handout's rule is short: **one agent, one job.** "Design test cases for one story" is a good job. "Do all our testing" is not.
+If your agent's job description needs the word "and" twice, it's probably two agents.
 
-| Job | Good agent job? | Why |
+### 6. Where bad answers slip in
+
+Every arrow in Section 4 is a place where something can go wrong, and each has a part that guards it:
+
+| Where | What can go wrong | What guards it |
 |---|---|---|
-| Turn one user story into test cases | ✅ Yes | Clear input, clear output, easy to check |
-| Turn one bug description into a structured bug report | ✅ Yes | Same reasons |
-| Review one story and list questions for the BA | ✅ Yes | You did this by hand on Wednesday |
-| "Improve our test coverage" | ❌ No | No clear input; no clear way to check the result |
-| "Test the checkout" | ❌ No | Many jobs in one; impossible to check as a whole |
+| Story → prompt | A placeholder left unfilled, a story in a different shape | The input template (Lecture 07), and code that fills it (Lecture 09) |
+| Prompt → AI | Instructions missing or pasted into an old chat | The handout's "new chat, one message" habit |
+| AI → reply | Invented rules, wrong format, too many cases | Instructions, examples, the output format |
+| Reply → use | A bad reply used as if it were good | `check_reply.py` (rules R1–R5) and the human checklist (H1–H4) |
 
-A small job has three advantages, and they are the same ones that make a small test case better than a large one:
+The last row matters most. However good the instructions are, the AI can still ignore them. Only the checks stand between a bad answer and the tester who would use it.
 
-- **Easy to check.** You can write rules for "test cases for one story". You cannot write rules for "improve coverage".
-- **Easy to improve.** When a reply is wrong, there are only a few places the mistake can come from.
-- **Easy to combine.** Several small agents can be chained later, each one checkable on its own.
+### 7. Where the person stays
 
-### 6. Worked Example: From a One-Off Prompt to an Agent
+The agent doesn't replace the tester. It moves them:
 
-The stories for this part of the week, from the handout:
+- **Before:** you write and improve the instructions, the template and the examples.
+- **During:** this week, you carry each prompt to the AI and each reply back.
+- **After:** you review every result with the H1–H4 checklist (Lecture 10) and decide what to change.
 
-| Story | Title | Acceptance criteria | Why it is useful |
-|---|---|---|---|
-| **US-205** | Apply coupon at checkout | AC1: SAVE10 gives 10% off a subtotal of $50.00 or more. AC2: Subtotals under $50.00 are unchanged and show "Spend $50.00 to use SAVE10". AC3: Unknown codes show "Coupon code not recognised". AC4: Only one coupon per order. | Our running example: a boundary, exact messages, and an incomplete AC (AC4) |
-| **US-311** | Fast search | AC1: Search results should appear fast. | Too vague to test: "fast" has no number |
-| **US-312** | Free gift wrap | AC1: Orders of 10 or more items get free gift wrap. AC2: Orders under 10 items show "Add 10 items for free gift wrap". | A boundary with whole numbers (10 vs 9) |
+A script can check that a reply has no invented AC ids (R2). Only a person can tell whether "Total is $45.00" is the **right** answer for $50.00. Lecture 10 is built around that split.
 
-#### Step 1 (AI tool): Try a one-off prompt
+### 8. Your folder, planned
 
-Open a **new chat** and paste:
-
-```text
-Write test cases for this user story.
-
-US-205 Apply coupon at checkout
-AC1: SAVE10 gives 10% off a subtotal of $50.00 or more.
-AC2: Subtotals under $50.00 are unchanged and show "Spend $50.00 to use SAVE10".
-AC3: Unknown codes show "Coupon code not recognised".
-AC4: Only one coupon per order.
-```
-
-Read the reply. Note **how many** test cases it gave and **what format** it used: a list, a table, paragraphs?
-
-#### Step 2 (AI tool): Run it again
-
-Open **another new chat** and paste exactly the same text. Compare the two replies.
-
-The handout's checkpoint describes what most students see: different numbers of test cases (often 6 to 15), different formats, and at least one run that **assumes** something about AC4, for example "the second coupon replaces the first". That assumption is an invented rule, exactly like the lowercase-coupon rule you traced through the lifecycle on Wednesday.
-
-None of this means the AI is broken. A one-off prompt simply leaves too much open: how many cases, in what shape, what to do with gaps. Each reply fills those gaps differently. That is the problem an agent solves.
-
-#### Step 3 (Paper): Match the problems to the agent parts
-
-For each problem from Steps 1 and 2, write which agent part from section 3 would fix it. Then compare with the answer key:
-
-| Problem in Steps 1–2 | Fixed by |
-|---|---|
-| Different format each time | **Output format** (a fixed JSON shape) |
-| Different number of test cases | **Instructions** (a rule like "at most 5") and the **input template** (states the maximum) |
-| Invented behaviour for AC4 | **Instructions** ("don't guess; ask a question") and **examples** showing how to ask |
-| No way to know if the answer is good | **Checks** (a script plus a human checklist) |
-
-Notice that some problems need **two** parts working together. A rule saying "never return more than the maximum" only works if the input says what the maximum is. A rule saying "ask instead of guessing" works much better when an example **shows** a question being asked. The parts are designed to support each other.
-
-#### Step 4 (Editor): Plan your agent folder
-
-Your `agent` folder will grow over Thursday and Friday. Copy this plan into a file called `README.txt` in the folder, so you always know what goes where:
+The handout has you copy the folder plan into `README.txt`, so you always know what goes where:
 
 ```text
 agent/
-├── instructions_draft.md   (Thursday)  first version of the instructions
-├── input_template.txt      (Thursday)  the shape every story is sent in
-├── contract.md             (Thursday)  what goes in and what must come out
-├── examples.txt            (Thursday)  two good example answers
-├── stories/                (Thursday)  the stories, one JSON file each
-├── instructions_v1.md      (Friday)    the finished instructions
-├── build_prompts.py        (Friday)    code: builds one prompt per story
-├── check_reply.py          (Friday)    code: checks one AI reply
-├── prompts/  replies/      (Friday)    prompts to paste / replies you save
-├── run_agent.py            (Friday)    code: runs everything and records results
-├── results_v1.md           (Friday)    results table written by run_agent.py
-└── instructions_v1.1.md    (Friday)    improved instructions, plus CHANGELOG.md
+├── instructions_draft.md   (Lecture 07)  first version of the instructions
+├── input_template.txt      (Lecture 07)  the shape every story is sent in
+├── contract.md             (Lecture 08)  what goes in and what must come out
+├── examples.txt            (Lecture 08)  two good example answers
+├── stories/                (Lecture 08)  the stories, one JSON file each
+├── instructions_v1.md      (Lecture 09)  the finished instructions
+├── build_prompts.py        (Lecture 09)  code: builds one prompt per story
+├── check_reply.py          (Lecture 09)  code: checks one AI reply
+├── prompts/  replies/      (Lecture 09)  prompts to paste / replies you save
+├── run_agent.py            (Lecture 10)  code: runs everything and records results
+├── results_v1.md           (Lecture 10)  results table written by run_agent.py
+└── instructions_v1.1.md    (Lecture 10)  improved instructions, plus CHANGELOG.md
 ```
 
-A plan like this is worth writing down before you start. It shows that most of the agent is **text files**: instructions, templates, a contract and examples. Only three files are code, and none of them is written today.
+Each part has its own file. That's deliberate: when something goes wrong, you know which file to open.
 
-### 7. What an Agent Does Not Do
+**An illustrative scenario** (invented for this course): a team kept their "agent" as one long prompt in a shared document. Different testers edited different paragraphs. When the answers got worse, nobody could say which edit caused it, because instructions, examples and data were all mixed together. Splitting it into separate files, each with a version, made the next problem take ten minutes to find instead of a week.
 
-New agent builders often expect more than an agent delivers. Four things worth knowing:
+### 9. Common mistakes and how to spot them
 
-- **It does not learn between runs.** Each new chat starts from nothing. If the agent makes the same mistake on every story, it will keep making it until **you** change the instructions or examples. Improvement is your job, and the correction log from Wednesday is how you find what to change.
-- **It does not remember other stories.** Every story is sent in a new chat, on purpose, so one story's answer cannot influence another's.
-- **It does not guarantee a correct answer.** Fixed instructions make mistakes **less likely and easier to catch**; they do not make them impossible. That is why the sixth part, checks, exists.
-- **It does not replace the tester.** The agent drafts test cases. A person still decides which ones are right, exactly as with every AI draft this week.
-
-The first point surprises people most. A team that runs an agent for a month has not got a better agent at the end of the month unless someone has improved its files. An agent is closer to a **tool you maintain** than a colleague who gains experience.
-
-### 8. Where Things Can Go Wrong, Part by Part
-
-Each part of the agent has its own typical failure. Knowing them helps you find the cause when a reply is wrong:
-
-| Part | Typical failure | What you see in the reply |
-|---|---|---|
-| Role and goal | Too broad ("help with testing") | Off-topic advice, performance tests, automation code |
-| Instructions | A vague or missing rule | Invented values, missing boundaries, too many cases |
-| Input template | Unclear where the story starts and ends | The AI treats the story as instructions, or answers an example |
-| Output format | Not exact enough | Missing fields, extra text, a table instead of JSON |
-| Examples | An example that breaks a rule | The same mistake copied into the reply |
-| Checks | A rule nobody checks | Mistakes reach the results table unnoticed |
-
-This table is a debugging guide. When a reply is wrong, ask: **which part allowed this?** Then fix that part, not just the one reply. Fixing one reply by hand helps one story. Fixing the part helps every future story. Friday's *Agent Testing and Refinement* is built around exactly this question.
-
-### 9. Designing Another One-Job Agent
-
-The six parts are a design pattern you can use for any repeated QE task. Here they are for a different agent, **BugReportWriter**, which turns a tester's rough notes into a structured bug report. This is the handout's Your Turn exercise 3, worked as an example:
-
-| Part | BugReportWriter |
-|---|---|
-| Role and goal | "You are BugReportWriter. Turn ONE tester's notes into one bug report a developer can act on." |
-| Instructions | Use only facts in the notes; never guess a cause; quote the requirement if given; severity only from a fixed list |
-| Input template | `### Notes` … `### End of notes`, plus fields for the story ID and environment |
-| Output format | JSON with title, steps, expected, actual, severity, requirement_id, open_questions |
-| Examples | One clear bug; one where the notes are too thin, so the reply asks questions instead |
-| Checks | Every field present; severity is from the list; expected and actual are different; a person checks the steps |
-
-Notice how much of Wednesday is in this design. "Never guess a cause" and "quote the requirement" come straight from the false-bug and over-generalisation examples in *AI within the QA Lifecycle*. "Ask questions instead" is the "way out" you will add to TestCaseDesigner's instructions in the next lesson. The parts are new; the habits behind them are the ones you have practised all week.
-
-### 10. Where Agents Fit in the QA Lifecycle
-
-On Wednesday, in *AI within the QA Lifecycle*, you met three levels of AI involvement: **assist**, **draft** and **automate**, with the rule that higher levels need stronger checks. An agent is how a team moves a task from one level to the next **safely**.
-
-| Level | TestCaseDesigner at that level | What makes it safe |
-|---|---|---|
-| **Assist** | A tester asks a chat tool for test ideas | The tester writes the real cases |
-| **Draft** | The agent drafts cases for each story; a tester reviews every one | Fixed format and checks make each review fast |
-| **Automate** | The agent runs on every new story without being asked | Checks run on every reply; a person reviews the results table |
-
-This week we build the agent at the **draft** level: you see every prompt and every reply. That is deliberate. Nobody should automate a task before they have watched it work at the draft level and know which mistakes it tends to make. The correction log from *Human Validation of AI Output* is how you find out: if the agent's replies keep passing review with few edits, you have evidence for moving up a level. If they keep needing the same correction, you know which part to fix first.
-
-The agent also changes **where** in the lifecycle the checks happen. With a one-off prompt, checking happens at the end, by eye. With an agent, a script checks every reply as soon as it is saved, at the hand-over between test design and everything after it. That is the "check at every hand-over" idea from Wednesday, built into the tool.
-
-### 11. When a One-Off Prompt Is Good Enough
-
-Building an agent takes effort: instructions, a template, a contract, examples and a checker. That effort is worth it only when the job **repeats**. A simple way to decide:
-
-| Situation | Better choice | Why |
-|---|---|---|
-| A one-time question ("explain this error message") | One-off prompt | Nothing to reuse |
-| A task you do a few times, differently each time | One-off prompt, saved in `prompts.txt` | A saved prompt is enough |
-| The same task on many inputs, needing the same output shape | **Agent** | Consistency and checks pay back the setup time |
-| Results that other people or code depend on | **Agent** | A fixed contract protects everyone downstream |
-
-This matches the advice in both agent guides: do not add complexity you do not need. Your `prompts.txt` file from this week is the first step on that path: a saved, reusable prompt is halfway to an agent. TestCaseDesigner is the next step: the same idea, with a fixed format and automatic checks, for a job that comes up with every new story.
-
-### 12. Common Problems
-
-| Problem | Why it happens | What to do |
-|---|---|---|
-| Both runs in Step 2 look identical | You used the same chat, so the AI remembered the first answer | Always use a **new chat** for a fair comparison |
-| The AI asks "What platform is this for?" | It is missing context | That is fine; note it. Agents remove this by giving context in the instructions |
-| The agent's job keeps growing | "While it's at it, it could also..." | Keep one job per agent. Start a second agent instead |
-| You expect the agent to improve by itself | It does not learn between runs | Improve its files using what the checks and your reviews find |
-
----
+- **Calling a good prompt an agent.** Symptom: no fixed format, no checks. Fix: add the missing parts.
+- **An agent with many jobs.** Symptom: instructions that keep growing. Fix: one job per agent.
+- **Comparing runs in the same chat.** Symptom: two identical replies. Fix: a new chat for every run.
+- **Trusting the instructions alone.** Symptom: "we told it not to invent". Fix: a check for every rule that matters.
+- **Everything in one file.** Symptom: nobody knows which change broke it. Fix: one file per part.
 
 ## Practice Exercises
 
-1. **Compare tools (AI tool, 10 min).** Follow this week's four steps:
-   - **Prompt:** run the Step 1 prompt in your AI tool.
-   - **Review:** count the test cases, note the format, and check for any invented AC4 behaviour.
-   - **Run:** compare with a classmate who used a **different** AI tool, or run it yourself in a second tool.
-   - **Record:** in `prompts.txt`, list two differences between the replies, and which agent part would remove each one.
+All exercises use your `week08/agent` folder after Topic 1. ✍️ means pen and paper; 🤖 means your AI tool, in a new chat.
 
-2. **Explain the run (paper, 10 min).** Using section 4, explain in your own words which steps **code** will do and which steps **you** will do this week, and why the AI step is manual for now.
+**Exercise 1: Two runs (easy, 🤖).** Paste the handout's one-off US-205 prompt into two new chats. Record for each reply: the number of test cases, the format, and what it says about a second coupon. Which differences would stop a program from reading both?
 
-3. **Design your own agent (paper, 15 min).** Think of another one-job agent that would help a tester, for example "turn a failing test log into a short failure summary". Fill in the six parts for it, one line each, using section 9 as a model. Then answer: what is the one thing a person must still check?
+**Exercise 2: Match the parts (easy, ✍️).** For each problem, name the agent part that fixes it: (a) a reply in Spanish; (b) a test for "page loads in under 2 seconds" on a story that gives no time; (c) 12 test cases when 5 were asked for; (d) a reply that starts "Sure! Here are your tests:".
 
-4. **Spot the bad job (paper, 5 min).** For each job, say whether it is a good single job for an agent and why: (a) "Write release notes for this sprint"; (b) "Turn one acceptance criterion into Given/When/Then form"; (c) "Make our tests better"; (d) "List the ACs in one story that have no test case".
+**Exercise 3: Code or you? (easy, ✍️).** Using Section 4, list each step of one run and write "code" or "me" beside it. Which step could go wrong without anyone noticing, and which part would catch it?
 
----
+**Exercise 4: Another agent (medium, ✍️).** Design a one-job agent that turns a bug description into a bug report. Fill in the six parts from Section 3, one line each. What would its "I can't" answer look like?
+
+**Exercise 5: Too many jobs (medium, 🤖).** Ask your AI tool: *"Design an AI agent that does all the testing for an online shop."* Split its answer into one-job agents. How many did you get, and which one would you build first?
 
 ## Knowledge Check
 
-1. What is an AI agent, as defined in this course?
+1. What's the difference between a one-off prompt and an agent?
+2. Name the six parts of TestCaseDesigner.
+3. Which step do you do this week, and which steps does code do?
+4. Why do some problems need two agent parts to fix?
+5. Why is "one agent, one job" a good rule?
+6. Which part stands between a bad answer and the tester who would use it?
 
-<details><summary>Answer</summary>
+<details>
+<summary><strong>👉 Click to show the answers</strong></summary>
 
-An AI model set up to do one specific job the same way every time, with fixed instructions, an input template, a fixed output format, examples and checks.
-
-</details>
-
-2. Name the six parts of our agent.
-
-<details><summary>Answer</summary>
-
-Role and goal, instructions (rules), input template, output format, examples and checks.
-
-</details>
-
-3. Which part of the agent is never sent to the AI, and why does it exist?
-
-<details><summary>Answer</summary>
-
-The checks. They are for people: a script and a human checklist that decide whether each reply is good.
+1. A one-off prompt is typed fresh and gives a different shape each time. An agent reuses the same instructions, template and output format, and its answers are checked.
+2. Role and goal, instructions (rules), input template, output format, examples, checks.
+3. You paste each prompt into your AI tool and save the reply. Code builds the prompts, checks the replies and writes the results table.
+4. A rule asks for something; a check makes sure it happened. The AI can ignore a rule.
+5. A small job is checkable, easier to improve, and its output can feed another agent.
+6. The checks: `check_reply.py` (R1–R5) and the human checklist (H1–H4).
 
 </details>
-
-4. In this week's agent, which steps do you do, and which does code do?
-
-<details><summary>Answer</summary>
-
-You paste each prompt into a new chat in your AI tool and save the reply. Code builds the prompts, checks the replies and writes a results table, which you then review.
-
-</details>
-
-5. Two runs of the same one-off prompt gave 7 and 12 test cases. Which agent parts fix this?
-
-<details><summary>Answer</summary>
-
-The instructions (a rule limiting the number of cases) and the input template (which states the maximum for each story).
-
-</details>
-
-6. Your agent makes the same mistake on every story for a week. Will it improve by itself? What should you do?
-
-<details><summary>Answer</summary>
-
-No. An agent does not learn between runs. Find which part allows the mistake, such as a vague rule or a bad example, and change that file.
-
-</details>
-
-7. By Anthropic's definitions, is TestCaseDesigner closer to a workflow or an agent? Why?
-
-<details><summary>Answer</summary>
-
-Closer to a workflow, because our code decides every step in a fixed order. The course uses "agent" in a broader sense: a model set up to do one job the same way every time.
-
-</details>
-
-8. When is a saved one-off prompt good enough, and when is it worth building an agent?
-
-<details><summary>Answer</summary>
-
-A saved prompt is enough for occasional tasks that vary. An agent is worth building when the same job repeats on many inputs, needs the same output shape, or feeds results that other people or code depend on.
-
-</details>
-
----
 
 ## Glossary
 
-- **AI agent (in this course):** an AI model set up to do one job the same way every time, with fixed instructions, format, examples and checks.
-- **One-off prompt:** a prompt typed fresh for a single answer.
-- **TestCaseDesigner:** the agent built this week; it turns one user story into test cases in a fixed JSON format.
-- **Role and goal:** the part of the instructions that says who the AI is and what its one job is.
-- **Input template:** the fixed shape every story is sent in, with placeholders for the data.
-- **Output format:** the exact shape every reply must have.
-- **Examples:** sample answers the AI copies the pattern from.
-- **Checks:** code and human review applied to every reply.
-- **Workflow (Anthropic's sense):** a system where models and tools follow predefined code paths.
-- **Agent (Anthropic's sense):** a system where the model directs its own steps and tool use.
-- **One agent, one job:** the design rule that each agent should have a single, checkable job.
-
----
+| Term | Meaning |
+|---|---|
+| **AI agent** | An AI model set up to do one job the same way every time, with fixed instructions, format, examples and checks |
+| **One-off prompt** | A prompt typed fresh for a single answer |
+| **TestCaseDesigner** | This week's agent: one user story in, test cases out |
+| **Input template** | The fixed shape every story is sent in |
+| **Output format** | The exact JSON shape every reply must have |
+| **Checks** | Code (`check_reply.py`) and a person (the H1–H4 checklist) testing every reply |
 
 ## Summary
 
 - An **agent** is a reusable package for **one job**: instructions, input template, output format, examples and checks.
-- Its main benefit is **checkable answers**: the same shape every time, so code and people can review every reply the same way.
-- This week, **code** builds prompts, checks replies and records results; **you** run each prompt in a new chat and save the reply.
-- Most problems with one-off prompts map to a specific agent part. When a reply is wrong, ask **which part allowed it**, and fix that part.
-- An agent **does not learn by itself**. You improve it by changing its files.
-
----
+- A one-off prompt gives a **different shape every time**; the agent's parts fix each problem.
+- This week, **code** builds prompts, checks replies and records results; **you** carry each prompt to the AI.
+- **Checks** stand between a bad answer and its use: instructions ask, checks make sure.
+- One part per file, so you always know where to look.
 
 ## Additional Resources
 
-- Anthropic, *Building effective agents*: https://www.anthropic.com/engineering/building-effective-agents
-- OpenAI, *A practical guide to building agents* (PDF): https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
-- OpenAI Developers, *Building agents* learning track: https://developers.openai.com/tracks/building-agents
+- [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents): simple, composable agents and when to use them.
+- [OpenAI: Prompt engineering guide](https://platform.openai.com/docs/guides/prompt-engineering): writing clear instructions for models.
