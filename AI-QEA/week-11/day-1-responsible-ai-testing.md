@@ -66,7 +66,7 @@ The finished folder is [`starter/solutions/day-1/`](starter/solutions/day-1/). E
 
 ```powershell
 mkdir $HOME\qa-course -Force
-Copy-Item -Recurse week-11\starter $HOME\qa-course\week-11
+cp -r week-11\starter $HOME\qa-course\week-11
 cd $HOME\qa-course\week-11\day-1
 ```
 

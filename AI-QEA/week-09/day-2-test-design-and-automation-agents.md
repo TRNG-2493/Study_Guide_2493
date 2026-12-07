@@ -95,15 +95,14 @@ The finished folder is [`starter/solutions/day-2/`](starter/solutions/day-2/). E
 
 ## Get ready
 
-**Step 1 · Get today's folder.** The `day-2` folder and an updated `shared/` folder are new since Monday. Update your course folder first (`git pull`), then copy both into your workspace. In PowerShell, from the course folder:
+**Step 1 · Get today's folder.** Update your course folder first (`git pull`), then copy `day-2` into your workspace. In PowerShell, from the course folder:
 
 ```powershell
-Copy-Item -Recurse -Force week-09\starter\shared $HOME\qa-course\week-09
-Copy-Item -Recurse week-09\starter\day-2 $HOME\qa-course\week-09
+cp -r week-09\starter\day-2 $HOME\qa-course\week-09
 cd $HOME\qa-course\week-09\day-2
 ```
 
-macOS / Linux / Git Bash: `cp -r week-09/starter/shared week-09/starter/day-2 ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-2`
+macOS / Linux / Git Bash: `cp -r week-09/starter/day-2 ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-2`
 
 Missed Monday? Copy the whole starter instead, as in the [starter README](starter/README.md). Today's folder already contains Monday's work, finished.
 

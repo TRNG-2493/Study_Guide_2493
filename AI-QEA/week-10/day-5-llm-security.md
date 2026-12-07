@@ -59,15 +59,14 @@ The finished folder is [`starter/solutions/day-5/`](starter/solutions/day-5/). E
 
 ## Get ready
 
-**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-5` and `shared/` into your workspace. In PowerShell, from the course folder:
+**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-5` into your workspace. In PowerShell, from the course folder:
 
 ```powershell
-Copy-Item -Recurse -Force week-10\starter\shared $HOME\qa-course\week-10
-Copy-Item -Recurse week-10\starter\day-5 $HOME\qa-course\week-10
+cp -r week-10\starter\day-5 $HOME\qa-course\week-10
 cd $HOME\qa-course\week-10\day-5
 ```
 
-macOS / Linux / Git Bash: `cp -r week-10/starter/shared week-10/starter/day-5 ~/qa-course/week-10/ && cd ~/qa-course/week-10/day-5`
+macOS / Linux / Git Bash: `cp -r week-10/starter/day-5 ~/qa-course/week-10/ && cd ~/qa-course/week-10/day-5`
 
 **Step 2 · Check your progress.** With your virtual environment active, from inside `day-5`: `python check_progress.py`.
 

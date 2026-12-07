@@ -68,15 +68,14 @@ The finished folder is [`starter/solutions/day-3/`](starter/solutions/day-3/). E
 
 ## Get ready
 
-**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-3` and the updated `shared/` into your workspace. In PowerShell, from the course folder:
+**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-3` into your workspace. In PowerShell, from the course folder:
 
 ```powershell
-Copy-Item -Recurse -Force week-09\starter\shared $HOME\qa-course\week-09
-Copy-Item -Recurse week-09\starter\day-3 $HOME\qa-course\week-09
+cp -r week-09\starter\day-3 $HOME\qa-course\week-09
 cd $HOME\qa-course\week-09\day-3
 ```
 
-macOS / Linux / Git Bash: `cp -r week-09/starter/shared week-09/starter/day-3 ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-3`
+macOS / Linux / Git Bash: `cp -r week-09/starter/day-3 ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-3`
 
 **Step 2 · Check your progress.** With your virtual environment active, from inside `day-3`:
 

@@ -78,16 +78,15 @@ The finished folder is [`starter/solutions/day-4/`](starter/solutions/day-4/). E
 
 ## Get ready
 
-**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-4`, the updated `shared/` and the `.gitignore` file into your workspace. In PowerShell, from the course folder:
+**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-4` and the `.gitignore` file into your workspace. In PowerShell, from the course folder:
 
 ```powershell
-Copy-Item -Recurse -Force week-09\starter\shared $HOME\qa-course\week-09
-Copy-Item -Recurse week-09\starter\day-4 $HOME\qa-course\week-09
-Copy-Item week-09\starter\.gitignore $HOME\qa-course\week-09
+cp -r week-09\starter\day-4 $HOME\qa-course\week-09
+cp week-09\starter\.gitignore $HOME\qa-course\week-09
 cd $HOME\qa-course\week-09\day-4
 ```
 
-macOS / Linux / Git Bash: `cp -r week-09/starter/shared week-09/starter/day-4 week-09/starter/.gitignore ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-4`
+macOS / Linux / Git Bash: `cp -r week-09/starter/day-4 week-09/starter/.gitignore ~/qa-course/week-09/ && cd ~/qa-course/week-09/day-4`
 
 **Step 2 · Check your progress.** With your virtual environment active, from inside `day-4`:
 

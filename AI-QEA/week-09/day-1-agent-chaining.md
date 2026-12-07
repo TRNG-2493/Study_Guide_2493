@@ -76,9 +76,9 @@ The finished folder is [`starter/solutions/day-1/`](starter/solutions/day-1/). E
 **Step 1 · Copy the starter** (once for the whole week; see the [starter README](starter/README.md)). In PowerShell, from the course folder:
 
 ```powershell
-mkdir $HOME\qa-course -Force                                  # a folder for your work (fine if it exists)
-Copy-Item -Recurse week-09\starter $HOME\qa-course\week-09   # copy the starter there: once only
-cd $HOME\qa-course\week-09\day-1                              # go to Monday's folder
+mkdir $HOME\qa-course -Force                    # a folder for your work (fine if it exists)
+cp -r week-09\starter $HOME\qa-course\week-09   # copy the starter there: once only
+cd $HOME\qa-course\week-09\day-1                # go to Monday's folder
 ```
 
 **Step 2 · Check your progress.** With your virtual environment active, from inside `day-1`:

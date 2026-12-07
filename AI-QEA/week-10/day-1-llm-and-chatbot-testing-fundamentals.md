@@ -64,9 +64,9 @@ The finished folder is [`starter/solutions/day-1/`](starter/solutions/day-1/). E
 **Step 1 · Copy the starter.** Update your course folder (`git pull`), then, in PowerShell, from the course folder:
 
 ```powershell
-mkdir $HOME\qa-course -Force                                  # a folder for your work (fine if it exists)
-Copy-Item -Recurse week-10\starter $HOME\qa-course\week-10   # copy the starter there: once only
-cd $HOME\qa-course\week-10\day-1                              # go to Monday's folder
+mkdir $HOME\qa-course -Force                    # a folder for your work (fine if it exists)
+cp -r week-10\starter $HOME\qa-course\week-10   # copy the starter there: once only
+cd $HOME\qa-course\week-10\day-1                # go to Monday's folder
 ```
 
 macOS / Linux / Git Bash: `mkdir -p ~/qa-course && cp -r week-10/starter ~/qa-course/week-10 && cd ~/qa-course/week-10/day-1`

@@ -59,8 +59,8 @@ The finished folder is [`starter/solutions/day-2/`](starter/solutions/day-2/). E
 **Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-2` into your `week-11` workspace. In PowerShell, from the course folder:
 
 ```powershell
-Copy-Item -Recurse week-11\starter\day-2 $HOME\qa-course\week-11
-Copy-Item week-11\starter\.gitignore $HOME\qa-course\week-11
+cp -r week-11\starter\day-2 $HOME\qa-course\week-11
+cp week-11\starter\.gitignore $HOME\qa-course\week-11
 cd $HOME\qa-course\week-11\day-2
 ```
 
