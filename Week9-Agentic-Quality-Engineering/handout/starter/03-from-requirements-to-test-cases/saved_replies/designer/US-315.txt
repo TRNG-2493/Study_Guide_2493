@@ -1,0 +1,11 @@
+Here is the JSON reply:
+```json
+{"story_id": "US-315", "status": "ok", "test_cases": [
+ {"id": "TC-315-01", "title": "Save a 5th address", "ac_ids": ["AC1"], "type": "boundary",
+  "steps": ["Sign in with 4 saved addresses", "Add a new delivery address", "Click Save"],
+  "expected_result": "The address book shows 5 addresses"},
+ {"id": "TC-315-02", "title": "Save a 6th address", "ac_ids": ["AC2"], "type": "boundary",
+  "steps": ["Sign in with 5 saved addresses", "Add a new delivery address", "Click Save"],
+  "expected_result": "\"Address book is full\" is shown and the address book still shows 5 addresses"}
+], "open_questions": []}
+```

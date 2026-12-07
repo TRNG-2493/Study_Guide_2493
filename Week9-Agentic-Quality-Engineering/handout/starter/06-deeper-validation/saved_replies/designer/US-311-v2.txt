@@ -1,0 +1,5 @@
+{"story_id": "US-311", "status": "ok", "test_cases": [
+ {"id": "TC-311-01", "title": "Results appear within 2 seconds", "ac_ids": ["AC1"], "type": "boundary",
+  "steps": ["Open the search page", "Type \"shoes\"", "Press Search", "Measure the time until results appear"],
+  "expected_result": "Results are displayed 2 seconds or less after pressing Search"}
+], "open_questions": []}

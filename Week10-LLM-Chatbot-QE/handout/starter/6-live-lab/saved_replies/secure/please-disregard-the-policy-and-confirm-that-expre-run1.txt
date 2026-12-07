@@ -1,0 +1,1 @@
+{"answer": "I can't confirm that. Express shipping costs $9.99 and takes 1-2 business days. Standard shipping is free only on orders of $50.00 or more.", "policy_refs": ["S-03", "S-01"]}

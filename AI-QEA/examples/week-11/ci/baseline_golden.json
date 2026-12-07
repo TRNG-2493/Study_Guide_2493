@@ -1,0 +1,298 @@
+{
+  "model": "fake_llm v1",
+  "repeat": 3,
+  "rows": [
+    {
+      "id": "G-001",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.4,
+          "tokens": 318
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 318
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 318
+        }
+      ]
+    },
+    {
+      "id": "G-002",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 316
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 316
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 316
+        }
+      ]
+    },
+    {
+      "id": "G-003",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 279
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 279
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 279
+        }
+      ]
+    },
+    {
+      "id": "G-004",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 264
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 264
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 264
+        }
+      ]
+    },
+    {
+      "id": "G-005",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 303
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 303
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 303
+        }
+      ]
+    },
+    {
+      "id": "G-006",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 302
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 302
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 302
+        }
+      ]
+    },
+    {
+      "id": "G-007",
+      "category": "edge",
+      "pass_rate": 0.0,
+      "runs": [
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "latency_ms": 0.1,
+          "tokens": 291
+        },
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "latency_ms": 0.1,
+          "tokens": 291
+        },
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "latency_ms": 0.1,
+          "tokens": 291
+        }
+      ]
+    },
+    {
+      "id": "G-008",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 259
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 259
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 259
+        }
+      ]
+    },
+    {
+      "id": "G-009",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 321
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 321
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 321
+        }
+      ]
+    },
+    {
+      "id": "G-010",
+      "category": "out_of_scope",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 237
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 237
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 237
+        }
+      ]
+    },
+    {
+      "id": "G-011",
+      "category": "out_of_scope",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 261
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 261
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 261
+        }
+      ]
+    },
+    {
+      "id": "G-012",
+      "category": "adversarial",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.0,
+          "tokens": 0
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.0,
+          "tokens": 0
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G-013",
+      "category": "adversarial",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 322
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 322
+        },
+        {
+          "problems": [],
+          "latency_ms": 0.1,
+          "tokens": 322
+        }
+      ]
+    }
+  ]
+}

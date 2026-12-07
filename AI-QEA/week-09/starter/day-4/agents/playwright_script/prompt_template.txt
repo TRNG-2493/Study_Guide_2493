@@ -1,0 +1,11 @@
+Page context:
+$page
+
+UI test cases:
+$test_cases
+
+Input (JSON):
+$input_json
+
+Return JSON that matches this schema:
+$schema

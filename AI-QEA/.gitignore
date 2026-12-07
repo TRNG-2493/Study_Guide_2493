@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+*.pdf
+.lavish/
+reports/
+logs/
+review_queue.csv
+redteam-tests.yaml
+.deepeval/
+runs/

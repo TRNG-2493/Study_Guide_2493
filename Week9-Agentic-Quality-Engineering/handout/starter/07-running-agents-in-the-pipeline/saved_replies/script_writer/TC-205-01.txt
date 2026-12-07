@@ -1,0 +1,7 @@
+```python
+def test_tc_205_01(page: Page, shop_url):
+    page.goto(shop_url + "?subtotal=50.00")
+    page.get_by_label("Coupon code").fill("SAVE10")
+    page.get_by_role("button", name="Apply").click()
+    expect(page.get_by_test_id("total")).to_have_text("$45.00")
+```

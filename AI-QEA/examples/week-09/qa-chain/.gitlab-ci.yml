@@ -1,0 +1,93 @@
+# Agent pipeline from Week 9 Day 4, assembled from the lesson's snippets.
+# GitLab only reads .gitlab-ci.yml at the repository root: make this folder the
+# root of your project (or copy the file there and adjust the paths).
+# YAML parsed and the Python commands run locally with the fake model.
+# Not run on a GitLab runner: needs ANTHROPIC_API_KEY, TEST_ENV_URL and API_BASE_URL as CI/CD variables.
+# The model calls go through Claude Code (claude -p), installed in the generate-tests job.
+
+workflow:                      # one pipeline per merge request, plus the default branch
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [validate, generate, test, report]
+
+default:
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+
+agent-unit-tests:
+  stage: validate
+  script:
+    - python -m pytest tests/unit --junitxml=reports/unit.xml
+  artifacts:
+    when: always
+    paths: [reports/unit.xml]          # so the report job can read it
+    reports:
+      junit: reports/unit.xml          # so GitLab shows it on the MR
+
+generate-tests:
+  stage: generate
+  variables:
+    GIT_DEPTH: 0                       # full history, so git diff can find the MR base
+    CLAUDE_BARE: "1"                   # Claude Code signs in with ANTHROPIC_API_KEY (masked CI/CD variable)
+  before_script:
+    - pip install -r requirements.txt
+    - curl -fsSL https://claude.ai/install.sh | bash && export PATH="$HOME/.local/bin:$PATH"   # Claude Code for call_llm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - requirements/**/*
+        - agents/**/*
+  script:
+    - python run_chain.py
+  timeout: 20m
+  retry:
+    max: 2
+    when: [runner_system_failure, api_failure]   # infrastructure only
+  allow_failure:
+    exit_codes: 3                                # agent couldn't produce valid output
+  artifacts:
+    when: always
+    paths: [generated/, tests/generated/, reports/agent_run.json]
+
+ui-tests:
+  stage: test
+  image: mcr.microsoft.com/playwright/python:v1.64.1-noble
+  needs:
+    - job: generate-tests
+      optional: true          # still runs when generation was skipped
+  script:
+    - mkdir -p tests/generated    # exists even when generation was skipped
+    - python -m pytest tests/ui tests/generated
+        --base-url "$TEST_ENV_URL"
+        --tracing retain-on-failure
+        --junitxml=reports/ui.xml
+  artifacts:
+    when: always
+    paths: [reports/, test-results/]
+    reports:
+      junit: reports/ui.xml
+
+api-tests:
+  stage: test
+  needs:
+    - job: generate-tests
+      optional: true
+  script:
+    - python -m pytest tests/api --junitxml=reports/api.xml   # API_BASE_URL, API_TOKEN from CI/CD variables
+  artifacts:
+    when: always
+    paths: [reports/api.xml]
+    reports:
+      junit: reports/api.xml
+
+qa-report:
+  stage: report
+  when: always
+  script:
+    - python consolidate.py reports > reports/summary.json
+  artifacts:
+    expose_as: "QA summary"
+    paths: [reports/summary.json]

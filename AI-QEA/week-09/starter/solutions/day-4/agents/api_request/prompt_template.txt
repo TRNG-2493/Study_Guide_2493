@@ -1,0 +1,14 @@
+Story ($source_id):
+$story
+
+API spec excerpt:
+$spec
+
+Test data:
+$test_data
+
+Input (JSON):
+$input_json
+
+Return JSON that matches this schema:
+$schema

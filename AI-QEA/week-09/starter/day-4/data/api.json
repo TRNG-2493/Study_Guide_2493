@@ -1,0 +1,12 @@
+{
+  "SHOP-30": {
+    "story": "As ShopBot or the web shop, I want an orders API, so I can look up an order by its number and create new orders.",
+    "spec_from": "GET /api/spec on the QA Shop",
+    "test_data": {
+      "existing orders": ["12345", "67890", "24680", "13579"],
+      "unknown order": "99999",
+      "products": ["BOTTLE", "TOTE", "MOUSE", "GIFT50"],
+      "quantity": {"min": 1, "max": 99}
+    }
+  }
+}

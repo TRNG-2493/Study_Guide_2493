@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- shop/cart.html: the demo shop page (ready-made). Open it with ?subtotal=50.00 -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Demo shop: cart</title></head>
+<body>
+<h1>Your cart</h1>
+<p>Subtotal: <span data-testid="subtotal"></span></p>
+<label for="coupon">Coupon code</label>
+<input id="coupon" type="text">
+<button type="button" id="apply">Apply</button>
+<p role="status" data-testid="message"></p>
+<p>Total: <span data-testid="total"></span></p>
+<script>
+  const cents = Math.round(parseFloat(new URLSearchParams(location.search).get("subtotal") || "0") * 100);
+  const money = c => "$" + (c / 100).toFixed(2);
+  let total = cents, applied = null;
+  const show = message => {
+    document.querySelector('[data-testid="message"]').textContent = message;
+    document.querySelector('[data-testid="total"]').textContent = money(total);
+  };
+  document.querySelector('[data-testid="subtotal"]').textContent = money(cents);
+  show("");
+  document.getElementById("apply").addEventListener("click", () => {
+    const code = document.getElementById("coupon").value.trim();
+    if (applied) return show("Only one coupon per order");       // US-205 AC4 (v2)
+    if (code !== "SAVE10") return show("Coupon code not recognised");  // AC3
+    if (cents >= 5000) {                                         // AC1: $50.00 or more
+      total = Math.round(cents * 0.9);
+      applied = code;
+      return show("SAVE10 applied");
+    }
+    show("Spend $50.00 to use SAVE10");                          // AC2
+  });
+</script>
+</body>
+</html>

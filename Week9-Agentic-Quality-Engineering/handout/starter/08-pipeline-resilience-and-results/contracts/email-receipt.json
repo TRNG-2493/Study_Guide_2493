@@ -1,0 +1,12 @@
+{
+  "consumer": "email-receipt",
+  "provider": "coupon-api",
+  "note": "The receipt email prints the subtotal, the coupon used and the total.",
+  "interactions": [
+    {"description": "apply SAVE10 to a $60.00 cart",
+     "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "60.00"}},
+                  {"method": "POST", "path": "/carts/{cart_id}/coupon", "body": {"code": "SAVE10"}}],
+     "status": 200,
+     "fields": {"cart_id": "string", "subtotal": "string", "total": "string", "coupon": "string"}}
+  ]
+}

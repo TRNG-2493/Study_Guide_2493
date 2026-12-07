@@ -1,0 +1,24 @@
+{
+  "story_id": "US-205",
+  "title": "Apply coupon at checkout",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "SAVE10 gives 10% off a subtotal of $50.00 or more."
+    },
+    {
+      "id": "AC2",
+      "text": "Subtotals under $50.00 are unchanged and show \"Spend $50.00 to use SAVE10\"."
+    },
+    {
+      "id": "AC3",
+      "text": "Unknown codes show \"Coupon code not recognised\"."
+    },
+    {
+      "id": "AC4",
+      "text": "Only one coupon per order: entering a second coupon shows \"Only one coupon per order\" and the first coupon stays applied."
+    }
+  ],
+  "max_cases": 5,
+  "version": "v2"
+}

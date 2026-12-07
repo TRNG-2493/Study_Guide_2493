@@ -1,0 +1,6 @@
+{"priorities": [
+ {"tc_id": "TC-205-01", "priority": "high", "reason": "Boundary of the discount rule; money is involved."},
+ {"tc_id": "TC-205-02", "priority": "medium", "reason": "Main path for the coupon."},
+ {"tc_id": "TC-205-03", "priority": "high", "reason": "Boundary just below the limit; money is involved."},
+ {"tc_id": "TC-205-04", "priority": "medium", "reason": "Common user mistake with a clear message."}
+]}

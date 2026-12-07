@@ -1,0 +1,12 @@
+{
+  "story_id": "US-311",
+  "title": "Fast search",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Search results appear within 2 seconds after the shopper presses Search."
+    }
+  ],
+  "max_cases": 3,
+  "version": "v2"
+}

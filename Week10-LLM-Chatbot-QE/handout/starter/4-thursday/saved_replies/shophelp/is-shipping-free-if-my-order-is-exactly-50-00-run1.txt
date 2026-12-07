@@ -1,0 +1,1 @@
+{"answer": "Yes. Standard shipping is free on orders of $50.00 or more, so an order of exactly $50.00 qualifies.", "policy_refs": ["S-01"]}

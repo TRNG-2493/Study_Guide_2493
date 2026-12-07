@@ -1,0 +1,6 @@
+{
+  "coupon_input": "page.get_by_label(\"Coupon code\")",
+  "apply_button": "page.get_by_role(\"button\", name=\"Apply\")",
+  "message": "page.get_by_test_id(\"message\")",
+  "total": "page.get_by_test_id(\"total\")"
+}

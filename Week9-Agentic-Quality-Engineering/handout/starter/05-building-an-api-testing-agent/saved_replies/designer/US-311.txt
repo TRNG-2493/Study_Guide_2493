@@ -1,0 +1,2 @@
+{"story_id": "US-311", "status": "needs_clarification", "test_cases": [],
+ "open_questions": ["AC1: What is the maximum time, in seconds, for search results to appear?"]}

@@ -1,0 +1,18 @@
+{
+  "source_id": "REF-1",
+  "story": "As a registered user, I want to log in with my email and password.",
+  "criteria": [
+    "A correct email and password opens the account page",
+    "A wrong password shows an error and stays on the login page"
+  ],
+  "page": {
+    "path": "/login",
+    "labels": [
+      "Email",
+      "Password"
+    ],
+    "buttons": [
+      "Log in"
+    ]
+  }
+}

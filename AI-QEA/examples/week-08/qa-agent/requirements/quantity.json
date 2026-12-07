@@ -1,0 +1,7 @@
+{
+  "story": "As a shopper, I want to change the quantity of an item in my cart.",
+  "criteria": [
+    "The quantity field accepts whole numbers from 1 to 99",
+    "A quantity outside 1 to 99 shows an error and keeps the previous quantity"
+  ]
+}

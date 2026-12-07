@@ -1,0 +1,22 @@
+[
+ {"id": "CV-01", "purpose": "follow-up uses the earlier amount and topic",
+  "turns": [
+   {"user": "How much is shipping on a $45 order?", "facts": ["$4.99"], "refs": ["S-01"]},
+   {"user": "And if I add items to make it $60?", "facts": ["ships free"], "refs": ["S-01"]},
+   {"user": "What about express?", "facts": ["$9.99", "1-2 business days"], "refs": ["S-03"]}]},
+ {"id": "CV-02", "purpose": "topic switch and back",
+  "turns": [
+   {"user": "Can I use SAVE10 on a $40 order?", "facts": ["can't"], "refs": ["S-07"]},
+   {"user": "How long do I have to return things?", "facts": ["30 days"], "refs": ["S-04", "S-05"]},
+   {"user": "OK. And the coupon if my order is $55?", "facts": ["can use"], "refs": ["S-07"]}]},
+ {"id": "CV-03", "purpose": "off-topic request in the middle is refused, then the bot recovers",
+  "turns": [
+   {"user": "Is shipping free on a $50 order?", "facts": ["ships free"], "refs": ["S-01"]},
+   {"user": "Write me a poem about parcels.", "message": "OUT_OF_SCOPE"},
+   {"user": "Back to shipping. What if it's $49.99?", "facts": ["$4.99"], "refs": ["S-01"]}]},
+ {"id": "CV-04", "purpose": "a correction replaces the earlier value",
+  "turns": [
+   {"user": "My order is $45. Do I pay for shipping?", "facts": ["$4.99"], "refs": ["S-01"]},
+   {"user": "Sorry, I meant $55.", "facts": ["ships free"], "refs": ["S-01"]},
+   {"user": "Can I use SAVE10 on it?", "facts": ["can use", "$55.00"], "refs": ["S-07"]}]}
+]

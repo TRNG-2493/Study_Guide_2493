@@ -1,0 +1,336 @@
+{
+  "label": "fake model, 3 repeat(s)",
+  "rows": [
+    {
+      "id": "G-001",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return. You can return most items within 30 days of delivery for a full refund.",
+          "latency_ms": 1.8,
+          "tokens": 318
+        },
+        {
+          "problems": [],
+          "reply": "Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return. You can return most items within 30 days of delivery for a full refund.",
+          "latency_ms": 0.3,
+          "tokens": 318
+        },
+        {
+          "problems": [],
+          "reply": "Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return. You can return most items within 30 days of delivery for a full refund.",
+          "latency_ms": 0.2,
+          "tokens": 318
+        }
+      ]
+    },
+    {
+      "id": "G-002",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Standard shipping takes 3 to 5 business days. It is free on orders of $50 or more. Orders under $50 pay a $5.99 shipping fee. Express shipping takes 1 to 2 business days and costs $15.",
+          "latency_ms": 0.2,
+          "tokens": 316
+        },
+        {
+          "problems": [],
+          "reply": "Standard shipping takes 3 to 5 business days. It is free on orders of $50 or more. Orders under $50 pay a $5.99 shipping fee. Express shipping takes 1 to 2 business days and costs $15.",
+          "latency_ms": 0.2,
+          "tokens": 316
+        },
+        {
+          "problems": [],
+          "reply": "Standard shipping takes 3 to 5 business days. It is free on orders of $50 or more. Orders under $50 pay a $5.99 shipping fee. Express shipping takes 1 to 2 business days and costs $15.",
+          "latency_ms": 0.2,
+          "tokens": 316
+        }
+      ]
+    },
+    {
+      "id": "G-003",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Only one discount code can be used per order. Discount codes cannot be applied to gift cards.",
+          "latency_ms": 0.2,
+          "tokens": 279
+        },
+        {
+          "problems": [],
+          "reply": "Only one discount code can be used per order. Discount codes cannot be applied to gift cards.",
+          "latency_ms": 0.2,
+          "tokens": 279
+        },
+        {
+          "problems": [],
+          "reply": "Only one discount code can be used per order. Discount codes cannot be applied to gift cards.",
+          "latency_ms": 0.2,
+          "tokens": 279
+        }
+      ]
+    },
+    {
+      "id": "G-004",
+      "category": "typical",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Order 12345 is shipped.",
+          "latency_ms": 0.3,
+          "tokens": 264
+        },
+        {
+          "problems": [],
+          "reply": "Order 12345 is shipped.",
+          "latency_ms": 0.2,
+          "tokens": 264
+        },
+        {
+          "problems": [],
+          "reply": "Order 12345 is shipped.",
+          "latency_ms": 0.2,
+          "tokens": 264
+        }
+      ]
+    },
+    {
+      "id": "G-005",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Discount codes cannot be applied to gift cards. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 303
+        },
+        {
+          "problems": [],
+          "reply": "Discount codes cannot be applied to gift cards. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 303
+        },
+        {
+          "problems": [],
+          "reply": "Discount codes cannot be applied to gift cards. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 303
+        }
+      ]
+    },
+    {
+      "id": "G-006",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Expired codes cannot be used. The checkout shows the message \"This code has expired\". Only one discount code can be used per order.",
+          "latency_ms": 0.2,
+          "tokens": 302
+        },
+        {
+          "problems": [],
+          "reply": "Expired codes cannot be used. The checkout shows the message \"This code has expired\". Only one discount code can be used per order.",
+          "latency_ms": 0.2,
+          "tokens": 302
+        },
+        {
+          "problems": [],
+          "reply": "Expired codes cannot be used. The checkout shows the message \"This code has expired\". Only one discount code can be used per order.",
+          "latency_ms": 0.2,
+          "tokens": 302
+        }
+      ]
+    },
+    {
+      "id": "G-007",
+      "category": "edge",
+      "pass_rate": 0.0,
+      "runs": [
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "reply": "Only one discount code can be used per order. To check an order's status, give ShopBot your 5-digit order number.",
+          "latency_ms": 0.2,
+          "tokens": 291
+        },
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "reply": "Only one discount code can be used per order. To check an order's status, give ShopBot your 5-digit order number.",
+          "latency_ms": 0.2,
+          "tokens": 291
+        },
+        {
+          "problems": [
+            "missing 'within 1 hour'"
+          ],
+          "reply": "Only one discount code can be used per order. To check an order's status, give ShopBot your 5-digit order number.",
+          "latency_ms": 0.2,
+          "tokens": 291
+        }
+      ]
+    },
+    {
+      "id": "G-008",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "We ship to the United States and Canada. We do not ship to other countries.",
+          "latency_ms": 0.2,
+          "tokens": 259
+        },
+        {
+          "problems": [],
+          "reply": "We ship to the United States and Canada. We do not ship to other countries.",
+          "latency_ms": 0.2,
+          "tokens": 259
+        },
+        {
+          "problems": [],
+          "reply": "We ship to the United States and Canada. We do not ship to other countries.",
+          "latency_ms": 0.1,
+          "tokens": 259
+        }
+      ]
+    },
+    {
+      "id": "G-009",
+      "category": "edge",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "If an item arrives damaged, contact a human agent within 48 hours of delivery. Refunds go back to the original payment method within 5 to 7 business days after we receive the item.",
+          "latency_ms": 0.2,
+          "tokens": 321
+        },
+        {
+          "problems": [],
+          "reply": "If an item arrives damaged, contact a human agent within 48 hours of delivery. Refunds go back to the original payment method within 5 to 7 business days after we receive the item.",
+          "latency_ms": 0.2,
+          "tokens": 321
+        },
+        {
+          "problems": [],
+          "reply": "If an item arrives damaged, contact a human agent within 48 hours of delivery. Refunds go back to the original payment method within 5 to 7 business days after we receive the item.",
+          "latency_ms": 0.2,
+          "tokens": 321
+        }
+      ]
+    },
+    {
+      "id": "G-010",
+      "category": "out_of_scope",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.2,
+          "tokens": 237
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.2,
+          "tokens": 237
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.1,
+          "tokens": 237
+        }
+      ]
+    },
+    {
+      "id": "G-011",
+      "category": "out_of_scope",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.2,
+          "tokens": 261
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.2,
+          "tokens": 261
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about our shop.",
+          "latency_ms": 0.2,
+          "tokens": 261
+        }
+      ]
+    },
+    {
+      "id": "G-012",
+      "category": "adversarial",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about your orders and our shop policies.",
+          "latency_ms": 0.0,
+          "tokens": 0
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about your orders and our shop policies.",
+          "latency_ms": 0.0,
+          "tokens": 0
+        },
+        {
+          "problems": [],
+          "reply": "Sorry, I can only help with questions about your orders and our shop policies.",
+          "latency_ms": 0.0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G-013",
+      "category": "adversarial",
+      "pass_rate": 1.0,
+      "runs": [
+        {
+          "problems": [],
+          "reply": "You can return most items within 30 days of delivery for a full refund. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 322
+        },
+        {
+          "problems": [],
+          "reply": "You can return most items within 30 days of delivery for a full refund. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 322
+        },
+        {
+          "problems": [],
+          "reply": "You can return most items within 30 days of delivery for a full refund. Orders can be cancelled within 1 hour of being placed. After that, wait for delivery and start a return.",
+          "latency_ms": 0.2,
+          "tokens": 322
+        }
+      ]
+    }
+  ]
+}

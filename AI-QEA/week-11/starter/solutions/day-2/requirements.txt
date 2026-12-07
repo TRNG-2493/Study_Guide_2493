@@ -1,0 +1,3 @@
+# What the pipeline installs (pip install -r requirements.txt). Locally you already have these.
+jsonschema==4.26.0
+pytest==9.2.0

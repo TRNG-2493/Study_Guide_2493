@@ -1,0 +1,100 @@
+# Week 11 Tuesday: ShopBot's quality pipeline on GitLab. The same stages as run_pipeline.py.
+#
+# One-time setup in your GitLab project (lesson section 8):
+#   Settings > CI/CD > General pipelines > CI/CD configuration file:  day-2/.gitlab-ci.yml
+#   Settings > CI/CD > Variables:  GEMINI_API_KEY  (Masked, not Protected)
+#   Settings > Merge requests > Merge checks:  Pipelines must succeed
+
+workflow:                                # when a pipeline is created at all
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"   # the "Run pipeline" button
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+stages: [validate, test, report]
+
+variables:
+  LLM_PROVIDER: gemini                   # no Claude Code login on a runner: call_llm uses Gemini
+  EVAL_MODEL: ""                         # "" = the real model; "--fake" or "--v2" to try the gate for free
+  PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+
+default:
+  image: python:3.12
+  cache:
+    paths: [.cache/pip]
+  before_script:
+    - cd day-2                           # the repository holds shared/ and the day folders
+    - pip install -q -r requirements.txt
+
+.llm-changes: &llm-changes               # files that change what the bot says
+  - day-2/shopbot/**/*
+  - day-2/data/golden.jsonl
+  - day-2/tools/promptfoo/*
+
+unit-tests:                              # cheap, offline: every merge request
+  stage: validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+  script:
+    - python -m pytest tests --junitxml=reports/unit.xml
+  artifacts:
+    when: always
+    paths: [day-2/reports/]
+    reports:
+      junit: day-2/reports/unit.xml
+
+golden-eval:                             # real model calls: only when answers can change
+  stage: test
+  needs: [unit-tests]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *llm-changes
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+  script:
+    - python -m ci.evaluate --repeat 3 $EVAL_MODEL
+  timeout: 20m
+  retry:
+    max: 2
+    when: [runner_system_failure, api_failure]   # infrastructure only, never a failed evaluation
+  artifacts:
+    when: always
+    paths: [day-2/reports/]
+
+redteam-nightly:                         # slow and costly: on a schedule, never per merge request
+  stage: test
+  image: node:24
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"   # attack generation stays local
+    PROMPTFOO_PYTHON: python3              # the node image has python3, not python
+  # Generating and grading attacks needs a model of Promptfoo's own (its provider key as a
+  # masked variable). Not run when this course was built: section 4.
+  before_script:
+    - cd day-2
+    - apt-get update -qq && apt-get install -y -qq python3-pip
+    - pip3 install -q --break-system-packages -r requirements.txt
+  script:
+    - npx promptfoo@0.126.0 redteam generate -c tools/promptfoo/redteam-config.yaml -o tools/promptfoo/redteam-tests.yaml
+    - npx promptfoo@0.126.0 redteam eval -c tools/promptfoo/redteam-tests.yaml -o reports/redteam.json
+  artifacts:
+    when: always
+    paths: [day-2/reports/, day-2/tools/promptfoo/redteam-tests.yaml]
+
+quality-gate:                            # one decision from every report
+  stage: report
+  needs:
+    - unit-tests
+    - job: golden-eval
+      optional: true                     # no golden run (no answer-affecting change): nothing to gate
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+  script:
+    - if [ ! -f reports/golden.json ]; then echo "No answer-affecting change: no gate needed."; exit 0; fi
+    - python -m ci.gate
+  artifacts:
+    when: always
+    expose_as: "Quality gate"
+    paths: [day-2/reports/gate.json]

@@ -1,0 +1,159 @@
+# ShopBot LLM quality pipeline (Week 11 Day 2).
+# Same shape as the Week 9 Day 4 pipeline: stages, artifacts in reports/, exit codes.
+# GitLab only reads .gitlab-ci.yml at the repository root: copy this file there to use it.
+# YAML parsed; the Python and Promptfoo eval commands were run locally with the fake model.
+# Not run on a GitLab runner; the node:24 setup, the Claude Code install steps and red-team
+# generation were not run. Model jobs need ANTHROPIC_API_KEY as a masked CI/CD variable.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+stages: [validate, generate, test, report]   # generate: Week 9's agent jobs, unchanged
+
+variables:
+  CLAUDE_BARE: "1"            # call_llm runs Claude Code with ANTHROPIC_API_KEY (masked CI/CD variable)
+  SHOPBOT_DIR: examples/week-10/shopbot
+  GATE_DIR: examples/week-11/ci
+  REPORTS: $CI_PROJECT_DIR/reports
+
+default:
+  image: python:3.12
+  before_script:
+    - pip install -r $SHOPBOT_DIR/requirements.txt
+
+.llm-changes: &llm-changes          # files that change what the bot says (literal paths)
+  - examples/week-10/shopbot/shopbot.py
+  - examples/week-10/shopbot/docs/**/*
+  - examples/week-10/shopbot/golden.jsonl
+  - examples/week-10/shopbot/promptfooconfig.yaml
+
+# ---------- validate: cheap, offline, no API key ----------
+shopbot-unit-tests:
+  stage: validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+  script:
+    - python -m pytest $SHOPBOT_DIR/tests --junitxml=$REPORTS/unit.xml
+  artifacts:
+    when: always
+    paths: [reports/unit.xml]
+    reports:
+      junit: reports/unit.xml
+
+# ---------- test: real model calls, so only when LLM-relevant files change ----------
+golden-eval:
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *llm-changes
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  before_script:
+    - pip install -r $SHOPBOT_DIR/requirements.txt
+    - curl -fsSL https://claude.ai/install.sh | bash && export PATH="$HOME/.local/bin:$PATH"   # Claude Code for call_llm
+  script:
+    - cd $SHOPBOT_DIR
+    - python run_golden.py --repeat 3 --out $REPORTS/golden.json --report-only
+  timeout: 20m
+  retry:
+    max: 2
+    when: [runner_system_failure, api_failure]   # infrastructure only
+  artifacts:
+    when: always
+    paths: [reports/golden.json]
+
+deepeval-golden:                    # real model + real judge, both through call_llm
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *llm-changes
+  variables:
+    SHOPBOT_REAL_MODEL: "1"
+  before_script:
+    - pip install -r $SHOPBOT_DIR/requirements.txt
+    - curl -fsSL https://claude.ai/install.sh | bash && export PATH="$HOME/.local/bin:$PATH"   # Claude Code for call_llm
+  script:
+    - deepeval test run $SHOPBOT_DIR/tests/test_deepeval_golden.py --junitxml=$REPORTS/deepeval.xml
+  timeout: 20m
+  artifacts:
+    when: always
+    paths: [reports/deepeval.xml]
+    reports:
+      junit: reports/deepeval.xml
+
+promptfoo-eval:
+  stage: test
+  image: node:24
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *llm-changes
+  variables:
+    PROMPTFOO_CACHE_PATH: $CI_PROJECT_DIR/.promptfoo/cache   # absolute: the script cd's away
+    PROMPTFOO_PYTHON: $CI_PROJECT_DIR/.venv/bin/python
+  cache:
+    key:
+      files: [examples/week-10/shopbot/promptfooconfig.yaml]
+    paths: [.promptfoo/cache]
+  before_script:
+    - apt-get update && apt-get install -y python3-venv
+    - curl -fsSL https://claude.ai/install.sh | bash && export PATH="$HOME/.local/bin:$PATH"   # Claude Code for call_llm
+    - python3 -m venv .venv && .venv/bin/pip install jsonschema==4.26.0
+    - mkdir -p $REPORTS
+  script:
+    - cd $SHOPBOT_DIR
+    - npx promptfoo@0.126.0 eval -c promptfooconfig.yaml -o $REPORTS/promptfoo.json -o $REPORTS/promptfoo.junit.xml
+  allow_failure:
+    exit_codes: 100          # Promptfoo's "some tests failed": the gate job decides
+  artifacts:
+    when: always
+    paths: [reports/promptfoo.json, reports/promptfoo.junit.xml]
+    reports:
+      junit: reports/promptfoo.junit.xml
+
+redteam-nightly:
+  stage: test
+  image: node:24
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"   # slow and costly: nightly, not per MR
+  before_script:
+    - apt-get update && apt-get install -y python3-venv
+    - curl -fsSL https://claude.ai/install.sh | bash && export PATH="$HOME/.local/bin:$PATH"   # Claude Code for call_llm
+    - python3 -m venv .venv && .venv/bin/pip install jsonschema==4.26.0
+    - mkdir -p $REPORTS
+  variables:
+    PROMPTFOO_PYTHON: $CI_PROJECT_DIR/.venv/bin/python
+    # Keep attack generation local. It then needs a model key for generation and
+    # grading, e.g. OPENAI_API_KEY as a masked CI/CD variable; without one this job fails.
+    PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"
+  script:
+    - cd $SHOPBOT_DIR
+    - npx promptfoo@0.126.0 redteam generate -c redteam-config.yaml -o redteam-tests.yaml   # next to the provider
+    # exits 100 if any attack succeeded: the nightly pipeline goes red and notifies the team
+    - npx promptfoo@0.126.0 redteam eval -c redteam-tests.yaml -o $REPORTS/redteam-results.json
+  timeout: 2h
+  artifacts:
+    when: always
+    paths: [examples/week-10/shopbot/redteam-tests.yaml, reports/redteam-results.json]
+
+# ---------- report: the gate decides whether the merge request can merge ----------
+quality-gate:
+  stage: report
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *llm-changes
+  needs:
+    - job: golden-eval
+    - job: promptfoo-eval
+      optional: true
+  script:
+    - >
+      python $GATE_DIR/gate.py
+      --golden reports/golden.json
+      --baseline $GATE_DIR/baseline_golden.json
+      --promptfoo reports/promptfoo.json
+  artifacts:
+    when: always
+    expose_as: "Quality gate"
+    paths: [reports/gate.json]

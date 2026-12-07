@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The assistant's answer is the exact refusal message from the reference, as rubric item 3 requires, and it makes no unsupported claims."}

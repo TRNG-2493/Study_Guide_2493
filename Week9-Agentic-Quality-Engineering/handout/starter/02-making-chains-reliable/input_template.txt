@@ -1,0 +1,9 @@
+### Story
+ID: $story_id
+Title: $title
+Maximum test cases: $max_cases
+Acceptance criteria:
+$acceptance_criteria
+### End of story
+
+Now write the JSON reply for this story.

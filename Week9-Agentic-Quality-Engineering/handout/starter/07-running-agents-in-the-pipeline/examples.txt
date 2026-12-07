@@ -1,0 +1,19 @@
+### Example 1: a clear story
+Story: US-150 Free delivery. Maximum test cases: 2
+AC1: Orders of $30.00 or more get free delivery.
+Reply:
+{"story_id": "US-150", "status": "ok", "test_cases": [
+ {"id": "TC-150-01", "title": "Order of exactly $30.00 gets free delivery", "ac_ids": ["AC1"],
+  "type": "boundary", "steps": ["Add items totalling $30.00", "Go to checkout"],
+  "expected_result": "Delivery cost shows $0.00"},
+ {"id": "TC-150-02", "title": "Order of $29.99 pays delivery", "ac_ids": ["AC1"],
+  "type": "boundary", "steps": ["Add items totalling $29.99", "Go to checkout"],
+  "expected_result": "Delivery cost is not $0.00"}],
+ "open_questions": []}
+
+### Example 2: a story that is too vague to test
+Story: US-160 Quick login. Maximum test cases: 2
+AC1: Login should be quick.
+Reply:
+{"story_id": "US-160", "status": "needs_clarification", "test_cases": [],
+ "open_questions": ["AC1: What is the maximum login time, in seconds?"]}

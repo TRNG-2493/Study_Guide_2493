@@ -1,0 +1,15 @@
+{
+  "story_id": "US-312",
+  "title": "Free gift wrap",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Orders of 10 or more items get free gift wrap."
+    },
+    {
+      "id": "AC2",
+      "text": "Orders under 10 items show \"Add 10 items for free gift wrap\"."
+    }
+  ],
+  "max_cases": 3
+}

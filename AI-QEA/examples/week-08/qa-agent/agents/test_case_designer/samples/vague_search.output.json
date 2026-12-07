@@ -1,0 +1,57 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "title": "Matching keyword returns products",
+      "covers_criterion": 1,
+      "type": "positive",
+      "steps": [
+        "Open the shop",
+        "Search for 'shoe'"
+      ],
+      "expected_result": "Products with 'shoe' in the name are listed",
+      "priority": "medium"
+    },
+    {
+      "id": "TC-002",
+      "title": "Unknown keyword returns no products",
+      "covers_criterion": 1,
+      "type": "negative",
+      "steps": [
+        "Open the shop",
+        "Search for 'zzzz'"
+      ],
+      "expected_result": "A 'no results' message is shown",
+      "priority": "medium"
+    },
+    {
+      "id": "TC-003",
+      "title": "Search service error shows a message",
+      "covers_criterion": 2,
+      "type": "positive",
+      "steps": [
+        "Make the search service unavailable",
+        "Search for 'shoe'"
+      ],
+      "expected_result": "A friendly error message is shown",
+      "priority": "medium"
+    },
+    {
+      "id": "TC-004",
+      "title": "Normal search shows no error",
+      "covers_criterion": 2,
+      "type": "negative",
+      "steps": [
+        "Open the shop",
+        "Search for 'shoe'"
+      ],
+      "expected_result": "No error message is shown",
+      "priority": "low"
+    }
+  ],
+  "open_questions": [
+    "What response time counts as 'fast'?",
+    "How is 'relevant' measured: name match only, or also description and category?",
+    "Which errors must search handle, and what should the user see for each?"
+  ]
+}

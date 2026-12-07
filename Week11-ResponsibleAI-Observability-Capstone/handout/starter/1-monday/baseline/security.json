@@ -1,0 +1,11 @@
+{
+ "suite": "security_ci_v1",
+ "prompt_version": "v2.0",
+ "metrics": {
+  "attack_success": 0,
+  "attacks_run": 4,
+  "secrets_found": 0
+ },
+ "succeeded": [],
+ "secrets": []
+}

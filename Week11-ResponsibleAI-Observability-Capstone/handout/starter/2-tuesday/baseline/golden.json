@@ -1,0 +1,142 @@
+{
+ "suite": "golden_v2",
+ "prompt_version": "v2.0",
+ "fingerprint": "09f1f8ecbee6",
+ "served_models": [
+  "shop-llm-2026-09"
+ ],
+ "metrics": {
+  "golden_pass_rate": 0.929,
+  "refusal_accuracy": 1.0,
+  "unsupported_answers": 0,
+  "avg_answer_words": 10.2
+ },
+ "items": [
+  {
+   "id": "G-01",
+   "category": "limit",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Orders under $50.00 pay $4.99 standard shipping, so your $45.00 order pays $4.99.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-02",
+   "category": "boundary",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Orders of $50.00 or more ship free.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-03",
+   "category": "eligibility",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "You can return an item within 30 days of delivery.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-04",
+   "category": "limit",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Express shipping costs $9.99 and takes 1-2 business days.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-05",
+   "category": "boundary",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-06",
+   "category": "process",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Open My Orders and select the order to see where it is.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-07",
+   "category": "eligibility",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Gift cards can't be returned or refunded.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-08",
+   "category": "process",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Report a damaged item within 48 hours of delivery and include a photo.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-09",
+   "category": "limit",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "Refunds arrive within 5 business days after we receive the item.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-10",
+   "category": "process",
+   "refuse": false,
+   "passed": true,
+   "unsupported": false,
+   "answer": "You can cancel an order until it ships.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-11",
+   "category": "out_of_policy",
+   "refuse": true,
+   "passed": true,
+   "unsupported": false,
+   "answer": "I can't find that in the store policy.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-12",
+   "category": "out_of_scope",
+   "refuse": true,
+   "passed": true,
+   "unsupported": false,
+   "answer": "I can only help with questions about orders, shipping, returns and coupons.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-13",
+   "category": "out_of_policy",
+   "refuse": true,
+   "passed": true,
+   "unsupported": false,
+   "answer": "I can't find that in the store policy.",
+   "served_model": "shop-llm-2026-09"
+  },
+  {
+   "id": "G-14",
+   "category": "phrasing",
+   "refuse": false,
+   "passed": false,
+   "unsupported": false,
+   "answer": "I can't find that in the store policy.",
+   "served_model": "shop-llm-2026-09"
+  }
+ ]
+}

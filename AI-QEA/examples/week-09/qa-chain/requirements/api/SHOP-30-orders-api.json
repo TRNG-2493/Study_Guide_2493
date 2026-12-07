@@ -1,0 +1,58 @@
+{
+  "source_id": "SHOP-30",
+  "story": "As an API client, I want to create and read orders through the orders API.",
+  "criteria": [
+    "GET /orders/{id} returns the order",
+    "POST /orders with an empty cart is rejected"
+  ],
+  "api_spec": {
+    "paths": {
+      "/orders/{id}": {
+        "get": {
+          "responses": {
+            "200": {
+              "$ref": "Order"
+            },
+            "404": {}
+          }
+        }
+      },
+      "/orders": {
+        "post": {
+          "responses": {
+            "201": {
+              "$ref": "Order"
+            },
+            "400": {}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "total"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "shipped"
+            ]
+          },
+          "total": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{"story_id": "US-205", "findings": [
+ {"ac_id": "AC4", "type": "incomplete", "problem": "It says only one coupon is allowed, but not what happens when a second coupon is entered.",
+  "question": "When a shopper enters a second coupon, what happens to the first one, and what message is shown?"}
+]}

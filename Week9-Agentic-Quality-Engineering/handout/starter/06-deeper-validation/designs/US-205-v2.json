@@ -1,0 +1,80 @@
+{
+  "story_id": "US-205",
+  "status": "ok",
+  "test_cases": [
+    {
+      "id": "TC-205-01",
+      "title": "SAVE10 on exactly $50.00",
+      "ac_ids": [
+        "AC1"
+      ],
+      "type": "boundary",
+      "steps": [
+        "Add items totalling $50.00",
+        "Enter SAVE10",
+        "Click Apply"
+      ],
+      "expected_result": "Total is $45.00"
+    },
+    {
+      "id": "TC-205-02",
+      "title": "SAVE10 on $49.99",
+      "ac_ids": [
+        "AC2"
+      ],
+      "type": "boundary",
+      "steps": [
+        "Add items totalling $49.99",
+        "Enter SAVE10",
+        "Click Apply"
+      ],
+      "expected_result": "Total stays $49.99 and \"Spend $50.00 to use SAVE10\" is shown"
+    },
+    {
+      "id": "TC-205-03",
+      "title": "Unknown code BOGUS",
+      "ac_ids": [
+        "AC3"
+      ],
+      "type": "negative",
+      "steps": [
+        "Add items totalling $60.00",
+        "Enter BOGUS",
+        "Click Apply"
+      ],
+      "expected_result": "\"Coupon code not recognised\" is shown"
+    },
+    {
+      "id": "TC-205-04",
+      "title": "A second coupon is rejected",
+      "ac_ids": [
+        "AC4"
+      ],
+      "type": "negative",
+      "steps": [
+        "Add items totalling $60.00",
+        "Enter SAVE10",
+        "Click Apply",
+        "Enter WELCOME5",
+        "Click Apply"
+      ],
+      "expected_result": "\"Only one coupon per order\" is shown and SAVE10 stays applied (total $54.00)"
+    },
+    {
+      "id": "TC-205-05",
+      "title": "SAVE10 on a $100.00 subtotal",
+      "ac_ids": [
+        "AC1"
+      ],
+      "type": "positive",
+      "steps": [
+        "Add items totalling $100.00",
+        "Enter SAVE10",
+        "Click Apply"
+      ],
+      "expected_result": "Total is $90.00"
+    }
+  ],
+  "open_questions": [],
+  "story_version": "v2"
+}

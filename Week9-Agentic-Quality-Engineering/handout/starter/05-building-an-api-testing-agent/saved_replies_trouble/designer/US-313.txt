@@ -1,0 +1,1 @@
+!FAIL Claude Code failed: You've reached your usage limit. It resets at 4pm.

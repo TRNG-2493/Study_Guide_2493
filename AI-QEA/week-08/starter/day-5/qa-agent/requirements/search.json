@@ -1,0 +1,7 @@
+{
+  "story": "As a user, I want fast search so I can find products easily.",
+  "criteria": [
+    "Search returns relevant results",
+    "Search handles errors"
+  ]
+}

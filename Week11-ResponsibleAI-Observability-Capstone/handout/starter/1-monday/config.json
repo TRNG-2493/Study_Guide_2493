@@ -1,0 +1,6 @@
+{
+  "model": "shop-llm-latest",
+  "prompt_version": "v2.0",
+  "temperature": 0,
+  "policy_file": "store_policy.md"
+}

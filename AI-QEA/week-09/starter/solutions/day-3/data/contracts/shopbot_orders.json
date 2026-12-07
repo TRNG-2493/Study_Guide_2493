@@ -1,0 +1,25 @@
+{
+  "consumer": "ShopBot, the support chatbot (Weeks 10-11)",
+  "provider": "QA Shop orders API",
+  "interactions": [
+    {
+      "description": "A customer asks about order 12345",
+      "request": {"method": "GET", "path": "/orders/12345"},
+      "response": {"status": 200,
+                   "fields": {"id": "string",
+                              "status": ["processing", "shipped", "delivered", "cancelled"]}}
+    },
+    {
+      "description": "A customer asks about order 13579",
+      "request": {"method": "GET", "path": "/orders/13579"},
+      "response": {"status": 200,
+                   "fields": {"id": "string",
+                              "status": ["processing", "shipped", "delivered", "cancelled"]}}
+    },
+    {
+      "description": "A customer gives an order number that does not exist",
+      "request": {"method": "GET", "path": "/orders/99999"},
+      "response": {"status": 404, "fields": {"error": "string"}}
+    }
+  ]
+}

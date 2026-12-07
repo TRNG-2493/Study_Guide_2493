@@ -1,0 +1,22 @@
+# ci/practice.yml - a small practice pipeline for Lecture 08, Topic 1
+# Run it with:  python ci_local.py ci/practice.yml
+stages:
+  - build
+  - test
+
+download-data:
+  stage: build
+  retry: 2                  # a one-off hiccup: try again
+  script:
+    - python ci/flaky_download.py
+
+spell-check:
+  stage: build
+  allow_failure: true       # matters less: shown, but doesn't block the pipeline
+  script:
+    - python ci/spell_check.py
+
+unit-tests:
+  stage: test
+  script:
+    - python -c "print('unit tests passed')"

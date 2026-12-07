@@ -1,0 +1,11 @@
+Here is the test:
+```python
+import time
+
+def test_tc_205_02(page: Page, shop_url):
+    page.goto(shop_url + "?subtotal=49.99")
+    page.locator("#coupon").fill("SAVE10")
+    page.get_by_role("button", name="Apply").click()
+    time.sleep(1)
+    expect(page.get_by_test_id("message")).to_have_text("Spend $50.00 to use SAVE10")
+```

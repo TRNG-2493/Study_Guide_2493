@@ -1,0 +1,11 @@
+# Versions the Week 10-11 examples were verified with (Python 3.12.11 and 3.14).
+# Promptfoo is a Node.js CLI: run it with `npx promptfoo@0.126.0 ...` (Node.js 22.22 or later).
+jsonschema==4.26.0
+pytest==9.2.0
+requests==2.34.2
+deepeval==4.3.6
+ragas==0.4.4
+locust==2.47.0
+langsmith==0.16.3
+arize-phoenix-otel==0.17.3
+fairlearn==0.15.0   # optional: cross-checks the Week 11 Day 1 fairness numbers

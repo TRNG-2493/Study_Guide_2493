@@ -1,0 +1,15 @@
+{
+  "story_id": "US-313",
+  "title": "Track an order",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Guests can track an order by entering its order number."
+    },
+    {
+      "id": "AC2",
+      "text": "An unknown order number shows \"Order not found\"."
+    }
+  ],
+  "max_cases": 3
+}

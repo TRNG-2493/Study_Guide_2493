@@ -1,0 +1,4 @@
+# Python packages for the Week 8 Day 5 agent.
+# Live runs also need Claude Code (the `claude` command), which is installed separately.
+jsonschema==4.26.0
+pytest==9.2.0

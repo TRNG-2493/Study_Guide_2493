@@ -1,0 +1,124 @@
+[
+  {
+    "tc_id": "TC-205-01",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/carts",
+        "body": {
+          "subtotal": "50.00"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "SAVE10"
+        }
+      }
+    ],
+    "expect": {
+      "status": 200,
+      "total": "45.00"
+    }
+  },
+  {
+    "tc_id": "TC-205-02",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/carts",
+        "body": {
+          "subtotal": "49.99"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "SAVE10"
+        }
+      }
+    ],
+    "expect": {
+      "status": 400,
+      "error": "Spend $50.00 to use SAVE10"
+    }
+  },
+  {
+    "tc_id": "TC-205-03",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/carts",
+        "body": {
+          "subtotal": "60.00"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "BOGUS"
+        }
+      }
+    ],
+    "expect": {
+      "status": 400,
+      "error": "Coupon code not recognised"
+    }
+  },
+  {
+    "tc_id": "TC-205-04",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/carts",
+        "body": {
+          "subtotal": "60.00"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "SAVE10"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "WELCOME5"
+        }
+      }
+    ],
+    "expect": {
+      "status": 409,
+      "error": "Only one coupon per order"
+    }
+  },
+  {
+    "tc_id": "TC-205-05",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/carts",
+        "body": {
+          "subtotal": "100.00"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/carts/{cart_id}/coupon",
+        "body": {
+          "code": "SAVE10"
+        }
+      }
+    ],
+    "expect": {
+      "status": 200,
+      "total": "90.00"
+    }
+  }
+]

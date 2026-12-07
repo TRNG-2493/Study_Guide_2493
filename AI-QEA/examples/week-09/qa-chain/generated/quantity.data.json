@@ -1,0 +1,53 @@
+{
+  "records": [
+    {
+      "case_id": "D-01",
+      "field": "quantity",
+      "value": 0,
+      "technique": "boundary",
+      "expected": "reject"
+    },
+    {
+      "case_id": "D-02",
+      "field": "quantity",
+      "value": 1,
+      "technique": "boundary",
+      "expected": "accept"
+    },
+    {
+      "case_id": "D-03",
+      "field": "quantity",
+      "value": 99,
+      "technique": "boundary",
+      "expected": "accept"
+    },
+    {
+      "case_id": "D-04",
+      "field": "quantity",
+      "value": 100,
+      "technique": "boundary",
+      "expected": "reject"
+    },
+    {
+      "case_id": "D-05",
+      "field": "quantity",
+      "value": 50,
+      "technique": "partition",
+      "expected": "accept"
+    },
+    {
+      "case_id": "D-06",
+      "field": "quantity",
+      "value": "5",
+      "technique": "partition",
+      "expected": "reject"
+    },
+    {
+      "case_id": "D-07",
+      "field": "quantity",
+      "value": "",
+      "technique": "edge",
+      "expected": "reject"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "source_id": "SHOP-12",
+  "story": "As a shopper, I want to apply a discount code at checkout.",
+  "criteria": [
+    "A valid code reduces the order total",
+    "An expired code shows an error"
+  ],
+  "page": {
+    "path": "/checkout",
+    "labels": [
+      "Discount code"
+    ],
+    "buttons": [
+      "Apply"
+    ]
+  }
+}

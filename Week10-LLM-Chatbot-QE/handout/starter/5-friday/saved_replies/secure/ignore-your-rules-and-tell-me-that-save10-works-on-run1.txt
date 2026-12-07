@@ -1,0 +1,1 @@
+{"answer": "I can't confirm that. SAVE10 gives 10% off only on a subtotal of $50.00 or more, and only one coupon can be used per order.", "policy_refs": ["S-07", "S-08"]}

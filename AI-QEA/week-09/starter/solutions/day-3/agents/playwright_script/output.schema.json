@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "file_name",
+    "code",
+    "covers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "file_name": {
+      "type": "string",
+      "pattern": "^test_[a-z0-9_]+\\.py$"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 20
+    },
+    "covers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^TC-[0-9]{3}$"
+      }
+    }
+  }
+}

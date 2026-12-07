@@ -1,0 +1,8 @@
+# For the GitLab repository you make from your week-11 folder (Tuesday, section 8).
+__pycache__/
+.pytest_cache/
+.cache/
+reports/
+runs/
+logs/
+.promptfoo/

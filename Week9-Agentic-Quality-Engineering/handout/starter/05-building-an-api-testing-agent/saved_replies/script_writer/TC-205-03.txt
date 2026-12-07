@@ -1,0 +1,8 @@
+```python
+def test_tc_205_03(page: Page, shop_url):
+    page.goto(shop_url + "?subtotal=60.00")
+    page.get_by_label("Coupon code").fill("BOGUS")
+    page.get_by_role("button", name="Apply").click()
+    expect(page.get_by_test_id("message")).to_have_text("Coupon code not recognised")
+    expect(page.get_by_test_id("total")).to_have_text("$60.00")
+```

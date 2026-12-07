@@ -1,0 +1,1 @@
+GO: excellent run! The agents checked every story and 98% of the tests passed, so the coupon feature is ready to ship.

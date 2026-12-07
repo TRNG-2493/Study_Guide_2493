@@ -1,0 +1,8 @@
+User story:
+$story
+
+Acceptance criteria:
+$criteria
+
+Return JSON that matches this schema:
+$schema

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" tests="2" failures="0" errors="0" skipped="1">
+<testcase classname="tests.api.test_api_plans" name="test_planned_request[SHOP-30-API-001]" time="0.1"/>
+<testcase classname="tests.api.test_api_plans" name="test_planned_request[SHOP-30-API-002]" time="0.0"><skipped message="endpoint not deployed yet"/></testcase>
+</testsuite></testsuites>

@@ -1,0 +1,4 @@
+{"priorities": [
+ {"tc_id": "TC-312-01", "priority": "high", "reason": "Boundary at exactly 10 items."},
+ {"tc_id": "TC-312-02", "priority": "high", "reason": "Boundary just below the limit, with an exact message."}
+]}

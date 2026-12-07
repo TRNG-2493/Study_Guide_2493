@@ -1,0 +1,8 @@
+{"story_id": "US-313", "status": "ok", "test_cases": [
+ {"id": "TC-313-01", "title": "Guest tracks an order with a valid order number", "ac_ids": ["AC1"], "type": "positive",
+  "steps": ["Open the order tracking page as a guest", "Enter a valid order number", "Click Track"],
+  "expected_result": "The order's tracking details are displayed"},
+ {"id": "TC-313-02", "title": "Unknown order number", "ac_ids": ["AC2"], "type": "negative",
+  "steps": ["Open the order tracking page as a guest", "Enter order number 00000000", "Click Track"],
+  "expected_result": "\"Order not found\" is shown"}
+], "open_questions": []}

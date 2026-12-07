@@ -1,0 +1,4 @@
+{"story_id": "US-311", "findings": [
+ {"ac_id": "AC1", "type": "vague", "problem": "\"Fast\" has no measurable value, so no test can pass or fail.",
+  "question": "What is the maximum time, in seconds, for search results to appear?"}
+]}

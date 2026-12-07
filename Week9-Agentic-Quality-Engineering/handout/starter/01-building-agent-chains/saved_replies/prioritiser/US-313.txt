@@ -1,0 +1,4 @@
+{"priorities": [
+ {"tc_id": "TC-313-01", "priority": "medium", "reason": "Main path for guest tracking."},
+ {"tc_id": "TC-313-02", "priority": "low", "reason": "Error message for a rare mistake."}
+]}

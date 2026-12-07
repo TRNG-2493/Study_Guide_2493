@@ -1,0 +1,56 @@
+# .gitlab-ci.yml - Week 9, Lecture 07: the agents first, then the tests they feed
+# Ready-made: read it in each topic. (Lecture 08 adds to it.)
+stages:
+  - agents
+  - test
+
+variables:
+  AI_OFFLINE: "1"        # in this course the pipeline uses the saved replies (Lecture 08: an API key)
+
+agent-chain:
+  stage: agents
+  image: python:3.12
+  rules:
+    - changes:
+        - stories/**/*
+        - instructions_v1.1.md
+        - examples.txt
+        - input_template.txt
+        - prioritiser.md
+        - agents.py
+        - chain.py
+        - check_reply.py
+  script:
+    - export CHANGED_FILES="$(git diff --name-only origin/main...HEAD 2>/dev/null)"
+    - python ci_chain.py
+  artifacts:
+    when: always
+    paths:
+      - reports/
+
+ui-tests:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install pytest-playwright
+    - playwright install --with-deps chromium
+    - python -m pytest tests/test_us_205.py --junitxml=reports/ui.xml
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    reports:
+      junit: reports/ui.xml
+
+api-tests:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install pytest requests jsonschema
+    - python -m pytest tests/test_api.py --junitxml=reports/api.xml
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    reports:
+      junit: reports/api.xml

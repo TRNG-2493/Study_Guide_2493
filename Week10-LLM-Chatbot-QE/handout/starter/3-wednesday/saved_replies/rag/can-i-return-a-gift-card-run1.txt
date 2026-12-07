@@ -1,0 +1,1 @@
+{"answer": "No. Gift cards cannot be returned or refunded.", "policy_refs": ["S-09"]}

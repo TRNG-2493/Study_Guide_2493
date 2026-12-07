@@ -1,0 +1,14 @@
+Story ($source_id):
+$story
+
+Acceptance criteria:
+$criteria
+
+Analysis issues:
+$issues
+
+Input (JSON):
+$input_json
+
+Return JSON that matches this schema:
+$schema

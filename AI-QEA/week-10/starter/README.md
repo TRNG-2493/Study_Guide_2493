@@ -1,0 +1,59 @@
+# Week 10 starter: ShopBot, built and tested day by day
+
+You build **ShopBot**, the QA Shop's support chatbot, on Monday, and test it in a new way each day: golden datasets, RAG metrics, conversations and load, security. Each day has its own folder. You write only that day's code, copied from the lesson's collapsible blocks.
+
+```text
+week-10/starter/
+├── shared/              used by every day: you never edit it
+│   ├── README.md        what each shared file does, and how ShopBot picks its model
+│   ├── llm.py           call_llm(): the model call (Claude Code; Gemini with LLM_PROVIDER=gemini)
+│   └── fake_llm.py      ShopBot's fake model: runs everything offline
+├── day-1/               Monday: LLM & Chatbot Testing Fundamentals
+├── day-2/               Tuesday: Golden Datasets & LLM Evaluation
+├── day-3/               Wednesday: RAG & Evaluation Frameworks
+├── day-4/               Thursday: Multi-Turn & Performance Testing
+├── day-5/               Friday: LLM Security
+└── solutions/
+    ├── day-1/           Monday, finished: compare your files with it
+    ├── day-2/           Tuesday, finished
+    ├── day-3/           Wednesday, finished
+    ├── day-4/           Thursday, finished
+    └── day-5/           Friday, finished
+```
+
+Each day, update your course folder (`git pull`) and copy that day's folder **and** `shared/` again. Each lesson's "Get ready" shows the commands.
+
+## The big picture
+
+Monday builds ShopBot; every other day tests it from a new angle. **Each day's folder already contains the previous days' work, finished**, and every evaluation calls the same function: `ask()` in `shopbot/bot.py`.
+
+| Day | What the day folder adds | The question it answers |
+|---|---|---|
+| Monday | `shopbot/` (retrieval, orders, reply contract, `ask()`), intent and slot tests | Does the bot understand the customer? |
+| Tuesday | `evals/` golden set, exact checks, semantic similarity, LLM judge | Are the answers right, and can we trust the checks? |
+| Wednesday | Retrieval metrics, faithfulness, a RAG report | Is a bad answer the retriever's fault or the model's? |
+| Thursday | Conversation harness, cost, load test, ShopBot over HTTP | Does it hold up over many turns and many customers, and what does it cost? |
+| Friday | Attacker fakes, guardrail measurement, a red team | What gets past its defences? |
+
+What stays the same all week lives in **[`shared/`](shared/README.md)**: the model call and the fake models. Each day's own `README.md` explains that day's files and how they call each other; Monday's explains ShopBot itself.
+
+## Get started (once)
+
+Do [00-setup](../../00-setup/README.md) first. Then, in PowerShell, from the course folder:
+
+```powershell
+mkdir $HOME\qa-course -Force                                  # a folder for your work (fine if it exists)
+Copy-Item -Recurse week-10\starter $HOME\qa-course\week-10   # copy the starter there: once only
+cd $HOME\qa-course\week-10\day-1                              # go to Monday's folder
+```
+
+macOS / Linux / Git Bash: `mkdir -p ~/qa-course && cp -r week-10/starter ~/qa-course/week-10 && cd ~/qa-course/week-10/day-1`
+
+Keep the day folders **inside** the copied `week-10` folder: they find `shared/` by looking upwards.
+
+## Every day
+
+1. `python check_progress.py` shows your steps and the next one.
+2. Open the file the step names and replace its TODO line with the code from the lesson.
+3. Run the command the lesson shows after the step. `--fake` uses the fake model; without it, Claude Code answers.
+4. Stuck? Compare your file with the same file in `solutions/`.

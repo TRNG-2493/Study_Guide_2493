@@ -1,0 +1,44 @@
+{
+  "SHOP-12": {
+    "automation": "script",
+    "page": {
+      "path": "/checkout",
+      "labels": ["Discount code"],
+      "buttons": ["Apply"],
+      "messages": {
+        "applied": "Discount applied",
+        "expired": "This code has expired",
+        "unknown": "This code is not valid"
+      },
+      "test_data": {
+        "valid codes": ["SAVE10", "WELCOME5"],
+        "expired codes": ["SUMMER20"],
+        "unknown codes": ["NOPE"]
+      }
+    }
+  },
+  "SHOP-15": {
+    "automation": "data",
+    "data_name": "quantity",
+    "fields": [
+      {"name": "quantity", "type": "integer", "min": 1, "max": 99, "required": true}
+    ]
+  },
+  "SHOP-7": {
+    "automation": "script",
+    "page": {
+      "path": "/login",
+      "labels": ["Email", "Password"],
+      "buttons": ["Log in"],
+      "messages": {
+        "wrong login": "Incorrect email or password",
+        "account heading": "My account",
+        "login heading": "Log in"
+      },
+      "test_data": {
+        "registered user": {"email": "shopper@example.com", "password": "test1234"},
+        "wrong password": "not-the-password"
+      }
+    }
+  }
+}

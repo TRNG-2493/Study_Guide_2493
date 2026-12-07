@@ -1,0 +1,7 @@
+{
+  "source_id": "REF-2",
+  "story": "As an admin, I can deactivate a user account.",
+  "criteria": [
+    "Deactivated users cannot log in"
+  ]
+}

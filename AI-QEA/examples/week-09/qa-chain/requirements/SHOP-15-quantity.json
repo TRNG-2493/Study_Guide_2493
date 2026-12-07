@@ -1,0 +1,27 @@
+{
+  "source_id": "SHOP-15",
+  "story": "As a shopper, I want to change the quantity of an item in my cart.",
+  "criteria": [
+    "The quantity field accepts whole numbers from 1 to 99",
+    "A quantity outside 1 to 99 shows an error and keeps the previous quantity"
+  ],
+  "page": {
+    "path": "/cart",
+    "labels": [
+      "Quantity"
+    ],
+    "buttons": [
+      "Update"
+    ]
+  },
+  "fields": [
+    {
+      "name": "quantity",
+      "type": "integer",
+      "min": 1,
+      "max": 99,
+      "required": true
+    }
+  ],
+  "data_name": "quantity"
+}

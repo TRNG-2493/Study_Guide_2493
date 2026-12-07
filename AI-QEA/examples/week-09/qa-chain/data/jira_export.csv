@@ -1,0 +1,6 @@
+Issue key,Summary,Acceptance Criteria
+SHOP-12,"As a shopper, I want to apply a discount code at checkout.","- A valid code reduces the order total
+- An expired code shows an error"
+SHOP-9,"As a user, I want fast search so I can find products easily.","- Search returns relevant results
+- Search handles errors"
+SHOP-21,"As a user, I want to export my order history.",""

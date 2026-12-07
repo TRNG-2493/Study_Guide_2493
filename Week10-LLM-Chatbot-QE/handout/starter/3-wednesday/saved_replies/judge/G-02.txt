@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer says yes and matches the reference and S-01 ($50.00 or more ships free), and its added line that a $50.00 order ships free follows directly from that policy."}

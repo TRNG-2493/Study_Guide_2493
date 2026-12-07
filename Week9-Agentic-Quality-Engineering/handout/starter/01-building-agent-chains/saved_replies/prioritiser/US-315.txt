@@ -1,0 +1,6 @@
+```json
+{"priorities": [
+ {"tc_id": "TC-315-01", "priority": "high", "reason": "Boundary at the 5-address limit."},
+ {"tc_id": "TC-315-02", "priority": "high", "reason": "Boundary just above the limit, with an exact message."}
+]}
+```

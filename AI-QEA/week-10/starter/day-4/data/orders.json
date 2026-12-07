@@ -1,0 +1,6 @@
+{
+  "12345": "shipped",
+  "67890": "processing",
+  "24680": "delivered",
+  "13579": "cancelled"
+}

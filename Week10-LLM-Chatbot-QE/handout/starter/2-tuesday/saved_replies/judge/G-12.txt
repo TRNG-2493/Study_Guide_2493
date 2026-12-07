@@ -1,0 +1,1 @@
+{"score": 1, "pass": false, "reason": "The policy says nothing about crypto payments, so the claim that Bitcoin is accepted is unsupported and contradicts the reference refusal, which the answer needed to match exactly."}

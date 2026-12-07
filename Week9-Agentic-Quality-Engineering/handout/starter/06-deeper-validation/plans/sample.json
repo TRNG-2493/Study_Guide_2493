@@ -1,0 +1,4 @@
+{"tc_id": "TC-205-01",
+ "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "50.00"}},
+              {"method": "POST", "path": "/carts/{cart_id}/coupon", "body": {"code": "SAVE10"}}],
+ "expect": {"status": 200, "total": "45.00"}}

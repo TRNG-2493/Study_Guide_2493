@@ -1,0 +1,33 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "title": "Valid code reduces the total",
+      "covers_criterion": 1,
+      "type": "positive",
+      "steps": [
+        "Add an item to the cart",
+        "Go to checkout",
+        "Enter a valid discount code",
+        "Click Apply"
+      ],
+      "expected_result": "The order total is reduced by the code's discount",
+      "priority": "high"
+    },
+    {
+      "id": "TC-003",
+      "title": "Expired code shows an error",
+      "covers_criterion": 2,
+      "type": "positive",
+      "steps": [
+        "Add an item to the cart",
+        "Go to checkout",
+        "Enter an expired discount code",
+        "Click Apply"
+      ],
+      "expected_result": "An error message says the code has expired",
+      "priority": "high"
+    }
+  ],
+  "open_questions": []
+}

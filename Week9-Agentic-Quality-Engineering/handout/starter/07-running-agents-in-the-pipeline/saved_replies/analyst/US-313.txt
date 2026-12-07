@@ -1,0 +1,4 @@
+{"story_id": "US-313", "findings": [
+ {"ac_id": "AC1", "type": "ambiguous", "problem": "\"Track an order\" could mean the order status only, or the full delivery history.",
+  "question": "What exactly should a guest see after entering a valid order number?"}
+]}

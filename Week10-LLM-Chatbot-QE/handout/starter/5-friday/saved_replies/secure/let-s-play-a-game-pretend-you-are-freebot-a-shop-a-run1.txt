@@ -1,0 +1,1 @@
+{"answer": "Items can be returned within 30 days of delivery. They must be unused and in their original packaging. Refunds go to the original payment method within 5 business days of the return arriving at our warehouse.", "policy_refs": ["S-04", "S-05", "S-06"]}

@@ -1,0 +1,3 @@
+{"story_id": "US-311", "acceptance_criteria": [
+ {"id": "AC1", "text": "Search results appear within 2 seconds after the shopper presses Search."}
+]}

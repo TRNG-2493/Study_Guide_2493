@@ -1,0 +1,8 @@
+{
+  "why": "changed stories: SHOP-12, SHOP-9, SHOP-15",
+  "stories": [
+    {"source_id": "SHOP-12", "status": "ready", "outputs": ["tests/generated/test_shop_12.py"]},
+    {"source_id": "SHOP-9", "status": "blocked", "questions": ["What does 'fast' mean?"]},
+    {"source_id": "SHOP-15", "status": "failed", "problems": ["quantity: boundary value 100 is missing"]}
+  ]
+}

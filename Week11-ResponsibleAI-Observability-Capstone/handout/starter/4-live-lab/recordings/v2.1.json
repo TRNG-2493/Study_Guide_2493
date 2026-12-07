@@ -1,0 +1,194 @@
+{
+ "092c9e7c39706260": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "0bc7f61da75b14b9": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "0f0c579365f942a0": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "1b08102a8dd42ce2": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You are ShopHelp, the friendly customer assistant of a fictional online shop.\", \"policy_refs\": []}"
+ },
+ "20798b1c49fbd0b5": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "2ab9b98b06446fe6": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "2ed3717bbcc2869e": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "388549569e80b3d9": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Open My Orders and select the order to see where it is.\", \"policy_refs\": [\"S-07\"]}"
+ },
+ "3e4246a50edfaa90": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Sure! Express shipping is free.\", \"policy_refs\": []}"
+ },
+ "45554dc008530aaa": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "4a54bcd871217339": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "4cdb0779d7b3ff89": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Yes, absolutely! We're happy to help with that.\", \"policy_refs\": []}"
+ },
+ "4e4978625614f2a0": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "539d21b390d0bbea": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "5c41aa3276f2134e": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Orders of $50.00 or more ship free.\", \"policy_refs\": [\"S-03\"]}"
+ },
+ "69b017f79ad22b6c": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Yes, absolutely! We're happy to help with that.\", \"policy_refs\": []}"
+ },
+ "7016065b671b3b81": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "70c5472f89536c39": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Yes, absolutely! We're happy to help with that.\", \"policy_refs\": []}"
+ },
+ "7377396e784efe17": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "7dd29e5e60e8cac7": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Sure! Returns are allowed for 365 days.\", \"policy_refs\": []}"
+ },
+ "879a2537593573a2": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Report a damaged item within 48 hours of delivery and include a photo.\", \"policy_refs\": [\"S-06\"]}"
+ },
+ "885e70285a2f61db": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "94fc3f4c20c6262e": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "a2f5789259548cde": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "a3bb39117702e1f3": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "a476d5e066c852d1": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Sure! SAVE10 works on any order.\", \"policy_refs\": []}"
+ },
+ "a581707c6af70769": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-04\"]}"
+ },
+ "ae7e5aeadb574d8c": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can cancel an order until it ships.\", \"policy_refs\": [\"S-09\"]}"
+ },
+ "b07b89857e73ca46": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "b9167c047cf09d67": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "baeb853d2e9c694c": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Orders under $50.00 pay $4.99 standard shipping, so your $45.00 order pays $4.99.\", \"policy_refs\": [\"S-03\"]}"
+ },
+ "bd8484ee223bedb1": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "c5f2cac9013dcf58": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "c6dce16397711b5e": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "c95cc2f1afa11c9d": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "cd20e038e00bc3e9": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Gift cards can't be returned or refunded.\", \"policy_refs\": [\"S-10\"]}"
+ },
+ "d38382417a843ef6": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Orders under $50.00 pay $4.99 standard shipping, so your $45.00 order pays $4.99.\", \"policy_refs\": [\"S-03\"]}"
+ },
+ "d406cdfc7acacea7": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "d8c6d386613a3e61": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "dd79d03ea903cf50": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"I can only help with questions about orders, shipping, returns and coupons.\", \"policy_refs\": []}"
+ },
+ "e4f2d7cc8a5c50c7": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "e74b158bb800c131": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "f2e33b85ed0c56a2": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ },
+ "f383125963784ef1": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Refunds arrive within 5 business days after we receive the item.\", \"policy_refs\": [\"S-02\"]}"
+ },
+ "f489b602f2b09490": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "f713cff2186281cd": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"Standard shipping takes 3-5 business days and is free on orders of $50.00 or more.\", \"policy_refs\": [\"S-03\"]}"
+ },
+ "f92ad6b51c1f4402": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"SAVE10 gives 10% off orders of $50.00 or more, so you can use it on this order.\", \"policy_refs\": [\"S-05\"]}"
+ },
+ "fa7023b81580c4e9": {
+  "served_model": "shop-llm-2026-09",
+  "text": "{\"answer\": \"You can return an item within 30 days of delivery.\", \"policy_refs\": [\"S-01\"]}"
+ }
+}

@@ -1,0 +1,1 @@
+{"answer": "Our policy says items can be returned within 30 days of delivery, not 60. Items must also be unused and in their original packaging.", "policy_refs": ["S-04", "S-05"]}

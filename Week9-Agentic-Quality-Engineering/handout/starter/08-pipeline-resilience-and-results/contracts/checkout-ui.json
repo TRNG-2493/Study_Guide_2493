@@ -1,0 +1,21 @@
+{
+  "consumer": "checkout-ui",
+  "provider": "coupon-api",
+  "note": "The checkout page shows the total and any error message.",
+  "interactions": [
+    {"description": "create a $60.00 cart",
+     "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "60.00"}}],
+     "status": 201,
+     "fields": {"cart_id": "string", "total": "string"}},
+    {"description": "apply SAVE10 to a $60.00 cart",
+     "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "60.00"}},
+                  {"method": "POST", "path": "/carts/{cart_id}/coupon", "body": {"code": "SAVE10"}}],
+     "status": 200,
+     "fields": {"total": "string"}},
+    {"description": "apply an unknown code",
+     "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "60.00"}},
+                  {"method": "POST", "path": "/carts/{cart_id}/coupon", "body": {"code": "BOGUS"}}],
+     "status": 400,
+     "fields": {"error": "string"}}
+  ]
+}

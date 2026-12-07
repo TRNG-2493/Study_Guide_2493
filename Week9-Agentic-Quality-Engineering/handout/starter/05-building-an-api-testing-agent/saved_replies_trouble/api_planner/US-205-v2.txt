@@ -1,0 +1,9 @@
+{"story_id": "US-205", "plans": [
+ {"tc_id": "TC-205-01",
+  "requests": [{"method": "POST", "path": "/carts", "body": {"subtotal": "50.00"}},
+               {"method": "PUT", "path": "/carts/{cart_id}/coupons/SAVE10"}],
+  "expect": {"status": 200, "total": "45.00"}},
+ {"tc_id": "TC-205-02",
+  "requests": [{"method": "POST", "path": "/carts/{cart_id}/coupon", "body": {"code": "SAVE10"}}],
+  "expect": {"error": "Spend $50.00 to use SAVE10"}}
+]}

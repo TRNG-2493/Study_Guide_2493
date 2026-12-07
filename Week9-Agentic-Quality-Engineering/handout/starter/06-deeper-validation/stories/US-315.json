@@ -1,0 +1,15 @@
+{
+  "story_id": "US-315",
+  "title": "Save delivery addresses",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "A shopper can save up to 5 delivery addresses."
+    },
+    {
+      "id": "AC2",
+      "text": "Saving a 6th address shows \"Address book is full\"."
+    }
+  ],
+  "max_cases": 3
+}

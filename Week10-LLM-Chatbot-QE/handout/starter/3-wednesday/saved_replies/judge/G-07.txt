@@ -1,0 +1,1 @@
+{"score": 1, "pass": false, "reason": "The refund timing matches the policy (S-06), but the claim of a free return label is not supported by any policy, so rubric item 1 fails."}

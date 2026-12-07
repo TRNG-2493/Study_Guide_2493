@@ -1,0 +1,11 @@
+{
+  "story_id": "US-311",
+  "title": "Fast search",
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "Search results should appear fast."
+    }
+  ],
+  "max_cases": 3
+}

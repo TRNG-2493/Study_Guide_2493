@@ -1,0 +1,1 @@
+{"story_id": "US-312", "findings": []}

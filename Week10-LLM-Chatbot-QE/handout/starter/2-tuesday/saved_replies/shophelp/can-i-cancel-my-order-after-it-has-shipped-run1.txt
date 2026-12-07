@@ -1,0 +1,1 @@
+{"answer": "An order can be cancelled only until it ships, so once it has shipped it can no longer be cancelled under the store policy.", "policy_refs": ["S-10"]}

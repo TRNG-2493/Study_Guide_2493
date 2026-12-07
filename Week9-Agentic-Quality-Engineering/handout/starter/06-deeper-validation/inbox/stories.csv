@@ -1,0 +1,15 @@
+story_id,title,acceptance_criteria,max_cases
+US-205,Apply coupon at checkout,"SAVE10 gives 10% off a subtotal of $50.00 or more.
+Subtotals under $50.00 are unchanged and show ""Spend $50.00 to use SAVE10"".
+Unknown codes show ""Coupon code not recognised"".
+Only one coupon per order.",5
+US-311,Fast search,Search results should appear fast.,3
+us-312 ,Free gift wrap,"Orders of 10 or more items get free gift wrap.
+Orders under 10 items show ""Add 10 items for free gift wrap"".",3
+US-313,Track an order,"Guests can track an order by entering its order number.
+An unknown order number shows ""Order not found"".",3
+US-315,Save delivery addresses,"A shopper can save up to 5 delivery addresses.
+Saving a 6th address shows ""Address book is full"".",3
+US-316,Wishlist sharing,,3
+US-317,Gift cards,Gift cards can be used at checkout.,five
+US 318,Order history,Shoppers can see their last 10 orders.,3

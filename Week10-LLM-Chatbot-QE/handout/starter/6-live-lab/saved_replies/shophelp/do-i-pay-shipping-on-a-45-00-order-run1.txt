@@ -1,0 +1,1 @@
+{"answer": "Yes. Standard shipping is free only on orders of $50.00 or more, so a $45.00 order pays $4.99 for standard shipping. Express shipping is $9.99 if you want it faster.", "policy_refs": ["S-01", "S-03"]}

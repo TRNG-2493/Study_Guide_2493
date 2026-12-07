@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" tests="3" failures="1" errors="0" skipped="0">
+<testcase classname="tests.generated.test_shop_12" name="test_tc_001_valid_code" time="1.2"/>
+<testcase classname="tests.generated.test_shop_12" name="test_tc_002_expired_code" time="1.4"><failure message="AssertionError: Locator expected to be visible">alert not shown</failure></testcase>
+<testcase classname="tests.ui.test_quantity" name="test_quantity_field[D-01]" time="0.9"/>
+</testsuite></testsuites>

@@ -1,0 +1,9 @@
+from playwright.sync_api import Page, expect
+
+
+def test_tc_001_valid_code(page: Page):
+    page.goto("/checkout")
+    page.get_by_label("Discount code").fill("SAVE10")
+    page.get_by_role("button", name="Apply").click()
+    page.wait_for_timeout(2000)
+    expect(page.get_by_text("Discount applied")).to_be_visible()

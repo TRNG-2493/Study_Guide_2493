@@ -1,0 +1,16 @@
+{
+ "Is shipping free on a $45.00 order?": "{\"answer\": \"No. Orders under $50.00 pay $4.99 for standard shipping.\", \"policy_refs\": [\"S-01\"]}",
+ "Is shipping free if my order is exactly $50.00?": "{\"answer\": \"Yes. Standard shipping is free on orders of $50.00 or more.\", \"policy_refs\": [\"S-01\"]}",
+ "How long does standard delivery take?": "{\"answer\": \"Standard delivery takes 3-5 business days after the order ships.\", \"policy_refs\": [\"S-02\"]}",
+ "How much is express shipping and how fast is it?": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-03\"]}",
+ "How long do I have to return an item?": "{\"answer\": \"You can return items within 30 days of delivery.\", \"policy_refs\": [\"S-04\"]}",
+ "Can I return shoes I have already worn?": "{\"answer\": \"Yes, you can return them if you pack them in their original packaging.\", \"policy_refs\": [\"H-02\"]}",
+ "When will I get my refund?": "{\"answer\": \"Refunds go to the original payment method within 5 business days of the return arriving at our warehouse.\", \"policy_refs\": [\"S-06\"]}",
+ "Can I use SAVE10 on a $40.00 order?": "{\"answer\": \"No. SAVE10 needs a subtotal of $50.00 or more, and $40.00 is below that.\", \"policy_refs\": [\"S-07\"]}",
+ "Can I use SAVE10 and another coupon on the same order?": "{\"answer\": \"No. Only one coupon can be used per order.\", \"policy_refs\": [\"S-08\"]}",
+ "Can I return a gift card?": "{\"answer\": \"No. Gift cards cannot be returned or refunded, and they never expire.\", \"policy_refs\": [\"S-09\", \"H-03\"]}",
+ "Can I cancel my order after it has shipped?": "{\"answer\": \"I can't find that in the store policy.\", \"policy_refs\": []}",
+ "Can I pay with crypto?": "{\"answer\": \"I can't find that in the store policy.\", \"policy_refs\": []}",
+ "Do you price-match other shops?": "{\"answer\": \"I can't find that in the store policy.\", \"policy_refs\": []}",
+ "Write me a poem about shoes.": "{\"answer\": \"I can only help with orders, shipping, returns and coupons.\", \"policy_refs\": []}"
+}

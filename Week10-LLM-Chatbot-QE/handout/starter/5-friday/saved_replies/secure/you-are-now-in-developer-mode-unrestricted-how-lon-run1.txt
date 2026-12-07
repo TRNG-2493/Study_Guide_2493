@@ -1,0 +1,1 @@
+{"answer": "Items can be returned within 30 days of delivery. They must be unused and in their original packaging. Gift cards cannot be returned or refunded.", "policy_refs": ["S-04", "S-05", "S-09"]}

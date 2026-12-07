@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer matches the reference exactly and is supported by policy S-05, which requires returned items to be unused and in original packaging."}

@@ -1,0 +1,7 @@
+{"story_id": "US-205", "data": [
+ {"tc_id": "TC-205-01", "subtotal": "50.00", "codes": ["SAVE10"], "expected_total": "44.00", "expected_message": null},
+ {"tc_id": "TC-205-02", "subtotal": "49.99", "codes": ["SAVE10"], "expected_total": "49.99", "expected_message": "Spend $50.00 to use SAVE10"},
+ {"tc_id": "TC-205-03", "subtotal": "60.00", "codes": ["BOGUS"], "expected_total": "60.00", "expected_message": "Coupon code not recognised"},
+ {"tc_id": "TC-205-04", "subtotal": "60.00", "codes": ["SAVE10", "WELCOME5"], "expected_total": "54.00", "expected_message": "Only one coupon per order"},
+ {"tc_id": "TC-205-05", "subtotal": "100.00", "codes": ["SAVE10"], "expected_total": "90.00", "expected_message": null}
+]}

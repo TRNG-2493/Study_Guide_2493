@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["story", "criteria"],
+  "properties": {
+    "story":    { "type": "string", "minLength": 10 },
+    "criteria": { "type": "array", "minItems": 1,
+                  "items": { "type": "string", "minLength": 3 } }
+  }
+}

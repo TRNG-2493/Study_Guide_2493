@@ -1,0 +1,8 @@
+{
+  "US-205": {
+    "AC4": "A second coupon is rejected: the message \"Only one coupon per order\" is shown and the first coupon stays applied."
+  },
+  "US-311": {
+    "AC1": "Search results must appear within 2 seconds after the shopper presses Search."
+  }
+}

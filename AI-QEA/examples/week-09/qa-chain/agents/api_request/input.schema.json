@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "source_id",
+    "spec"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "paths"
+      ]
+    }
+  }
+}

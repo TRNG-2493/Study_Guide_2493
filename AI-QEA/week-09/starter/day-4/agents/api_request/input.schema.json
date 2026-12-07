@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["source_id", "story", "spec", "test_data"],
+  "properties": {
+    "source_id": {"type": "string", "pattern": "^[A-Z]+-[0-9]+$"},
+    "story": {"type": "string", "minLength": 1},
+    "spec": {"type": "object", "required": ["paths", "schemas"]},
+    "test_data": {"type": "object"}
+  }
+}

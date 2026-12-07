@@ -1,0 +1,21 @@
+# ci/practice.yml - a small practice pipeline for Lecture 08, Topic 1
+# Run it with:  python ci_local.py ci/practice.yml
+# YOUR PART (Topic 1): give download-data a retry, and let spell-check fail without blocking.
+stages:
+  - build
+  - test
+
+download-data:
+  stage: build
+  script:
+    - python ci/flaky_download.py
+
+spell-check:
+  stage: build
+  script:
+    - python ci/spell_check.py
+
+unit-tests:
+  stage: test
+  script:
+    - python -c "print('unit tests passed')"

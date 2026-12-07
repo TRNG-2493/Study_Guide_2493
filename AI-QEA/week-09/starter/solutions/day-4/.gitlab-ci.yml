@@ -1,0 +1,103 @@
+# Week 9 Thursday: the QA pipeline on GitLab. The same four stages as run_pipeline.py.
+#
+# One-time setup in your GitLab project (lesson section 7):
+#   Settings > CI/CD > General pipelines > CI/CD configuration file:  day-4/.gitlab-ci.yml
+#   Settings > CI/CD > Variables:  GEMINI_API_KEY  (Masked, not Protected)
+
+workflow:                                # when a pipeline is created at all
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"   # the "Run pipeline" button
+
+stages: [validate, generate, test, report]
+
+variables:
+  LLM_PROVIDER: gemini                   # no Claude Code login on a runner: call_llm uses Gemini
+  SHOP_BUGS: "on"                        # set to "off" when you run the pipeline to see it green
+  PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+
+default:
+  image: python:3.12
+  cache:
+    paths: [.cache/pip]
+  before_script:
+    - cd day-4                           # the repository holds shared/ and the day folders
+    - pip install -q -r requirements.txt
+
+agent-unit-tests:
+  stage: validate
+  script:
+    - python -m pytest tests/unit --junitxml=reports/unit.xml
+  artifacts:
+    when: always
+    paths: [day-4/reports/]
+    reports:
+      junit: day-4/reports/unit.xml
+
+generate-tests:
+  stage: generate
+  variables:
+    GIT_DEPTH: 0                         # full history, so git diff can find the merge request base
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: [day-4/data/**/*, day-4/agents/**/*]
+    - if: $CI_PIPELINE_SOURCE == "web"
+  script:
+    - python -m pipeline.generate
+  timeout: 20m
+  retry:
+    max: 2
+    when: [runner_system_failure, api_failure]   # infrastructure only, never test failures
+  allow_failure:
+    exit_codes: 3                        # an agent stayed invalid: flagged in the report, not a blocker
+  artifacts:
+    when: always
+    paths: [day-4/generated/, day-4/tests/generated/, day-4/reports/]
+
+ui-tests:
+  stage: test
+  needs:
+    - agent-unit-tests                   # never test with broken agent code
+    - job: generate-tests
+      optional: true                     # use this pipeline's generated files if generation ran
+  script:
+    - python -m playwright install --with-deps chromium
+    - python ../shared/shop_app/server.py --port 8000 > shop.log 2>&1 &
+    - python -m pipeline.shop --wait http://localhost:8000
+    - python -m pytest tests/ui tests/generated --base-url http://localhost:8000
+        --tracing retain-on-failure --junitxml=reports/ui.xml
+  artifacts:
+    when: always
+    paths: [day-4/reports/, day-4/test-results/]
+    reports:
+      junit: day-4/reports/ui.xml
+
+api-tests:
+  stage: test
+  needs:
+    - agent-unit-tests
+    - job: generate-tests
+      optional: true
+  variables:
+    API_BASE_URL: http://localhost:8000/api
+  script:
+    - python ../shared/shop_app/server.py --port 8000 > shop.log 2>&1 &
+    - python -m pipeline.shop --wait http://localhost:8000
+    - python -m pytest tests/api --junitxml=reports/api.xml
+  artifacts:
+    when: always
+    paths: [day-4/reports/]
+    reports:
+      junit: day-4/reports/api.xml
+
+qa-report:
+  stage: report
+  when: always                           # even when tests failed: that is when the report matters most
+  script:
+    - python -m pipeline.consolidate
+    - python -m pipeline.report
+  artifacts:
+    when: always
+    expose_as: "QA summary"
+    paths: [day-4/reports/summary.md, day-4/reports/summary.json]

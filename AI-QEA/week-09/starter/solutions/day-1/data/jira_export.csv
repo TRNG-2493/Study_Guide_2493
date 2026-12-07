@@ -1,0 +1,10 @@
+Issue key,Summary,Acceptance Criteria
+SHOP-12,"As a shopper, I want to apply a discount code at checkout.","- A valid discount code reduces the order total
+- An expired code shows the message ""This code has expired"""
+SHOP-9,"As a user, I want fast search so I can find products easily.","- Search returns relevant results
+- Search handles errors"
+SHOP-15,"As a shopper, I want to change the quantity of an item in my cart.","- The quantity field accepts whole numbers from 1 to 99
+- A quantity outside 1 to 99 shows an error and keeps the previous quantity"
+SHOP-21,"As a user, I want to export my order history.",
+SHOP-7,"As a registered shopper, I want to log in with my email and password.","- A correct email and password opens the account page
+- A wrong password shows ""Incorrect email or password"" and stays on the login page"

@@ -1,0 +1,8 @@
+!FAIL_ONCE Claude Code failed: the request timed out after 300 seconds
+{"story_id": "US-312", "status": "ok", "test_cases": [
+ {"id": "TC-312-01", "title": "Order with exactly 10 items", "ac_ids": ["AC1"], "type": "boundary",
+  "steps": ["Add 10 items to the cart", "Go to checkout"], "expected_result": "Free gift wrap is offered"},
+ {"id": "TC-312-02", "title": "Order with 9 items", "ac_ids": ["AC2"], "type": "boundary",
+  "steps": ["Add 9 items to the cart", "Go to checkout"],
+  "expected_result": "\"Add 10 items for free gift wrap\" is shown"}
+], "open_questions": []}

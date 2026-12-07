@@ -1,0 +1,1 @@
+{"answer": "Refunds go to your original payment method within 5 business days of the return arriving at our warehouse.", "policy_refs": ["S-06"]}

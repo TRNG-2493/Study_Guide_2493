@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer states that gift cards cannot be returned or refunded, which matches policy S-09 and the reference answer, and it adds no unsupported claims."}
