@@ -8,10 +8,188 @@ and automated tests, and connecting it to Claude Code.
 > older `FastMCP` import belongs to v1-style examples. For this guide,
 > use `MCPServer` from `mcp.server.mcpserver`.
 
+## Introduction: What is MCP?
+
+### Definition
+
+The **Model Context Protocol (MCP)** is an open standard that defines
+how AI applications connect to external tools, data, and services. It
+was introduced by Anthropic in November 2024 and is now supported by
+many AI clients and developer tools.
+
+A common analogy: **MCP is like a USB-C port for AI applications.** Any
+device with a USB-C port can use any USB-C accessory. In the same way,
+any MCP-compatible AI application can use any MCP server, without
+custom integration code for each pairing.
+
+### What problem does it solve?
+
+A large language model on its own can only work with the text in its
+prompt. To be useful in real work it needs to read files, query
+databases, call APIs, and take actions. Before MCP, each AI application
+had to build its own integration for each tool:
+
+``` text
+Without MCP: every app integrates every tool separately (N x M)
+
+  App A ──┬── GitHub         App B ──┬── GitHub
+          ├── Database               ├── Database
+          └── Calculator             └── Calculator
+
+With MCP: each app implements MCP once, each tool implements MCP once (N + M)
+
+  App A ──┐                ┌── GitHub server
+  App B ──┼──── MCP ───────┼── Database server
+  App C ──┘                └── Calculator server
+```
+
+With MCP, a tool author writes a server once, and it works in every
+MCP-compatible host.
+
+### What does MCP do?
+
+MCP standardizes three things:
+
+1.  **Discovery** – a client can ask a server what it offers (its
+    tools, resources, and prompts), including names, descriptions, and
+    input schemas.
+2.  **Invocation** – a client can call a tool or read a resource using
+    a well-defined request and response format.
+3.  **Communication** – messages use JSON-RPC 2.0 over a defined
+    transport (STDIO or Streamable HTTP).
+
+The AI model never talks to the server directly. The model decides
+*what* it wants to do (for example, "call `add_numbers` with 125 and
+375"); the host and its MCP client carry out the request and return the
+result to the model.
+
+### Architecture: host, client, and server
+
+``` text
+┌──────────────────────────── Host (e.g. Claude Code) ───────────────────┐
+│                                                                        │
+│   AI model  <──>  MCP client 1  <── STDIO ──>  Calculator server       │
+│                   MCP client 2  <── HTTP  ──>  Remote API server       │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+-   **Host** – the AI application the user interacts with (Claude Code,
+    Claude Desktop, an IDE assistant). It manages the model, the user's
+    permissions, and one or more MCP clients.
+-   **Client** – a connector inside the host. Each client keeps a
+    one-to-one connection with a single server.
+-   **Server** – a program that exposes capabilities. It can run locally
+    (as in this guide) or remotely.
+
+### What a server can offer: the three primitives
+
+  -----------------------------------------------------------------------
+  Primitive     Controlled by   Purpose                Example
+  ------------- --------------- ---------------------- ------------------
+  **Tools**     Model           Actions or functions   `add_numbers(a, b)`
+                                the model can call
+
+  **Resources** Application     Read-only data the     A file, a DB row,
+                                host can load into     calculation history
+                                context
+
+  **Prompts**   User            Reusable prompt        "Explain this
+                                templates the user     calculation step
+                                can select             by step"
+  -----------------------------------------------------------------------
+
+Clients can also offer features back to servers, such as **sampling**
+(the server asks the host's model to generate text), **roots** (which
+folders the server may work in), and **elicitation** (the server asks
+the user for more input). This guide does not use them.
+
+### Transports
+
+  -----------------------------------------------------------------------
+  Transport          How it works                      Typical use
+  ------------------ --------------------------------- ------------------
+  **STDIO**          Host launches the server as a     Local tools on
+                     child process and exchanges       your machine
+                     messages over stdin/stdout
+
+  **Streamable       Server runs as a web service;     Remote or shared
+  HTTP**             client sends HTTP requests and    servers
+                     may receive streamed responses
+  -----------------------------------------------------------------------
+
+This guide uses STDIO.
+
+### Lifecycle of an MCP session
+
+1.  **Initialize** – the client connects and both sides exchange
+    protocol versions and capabilities.
+2.  **Discover** – the client calls `tools/list` (and `resources/list`,
+    `prompts/list`) to learn what the server offers.
+3.  **Use** – the client calls `tools/call` when the model chooses a
+    tool, and returns the result to the model.
+4.  **Shut down** – the connection closes when the host exits.
+
+Example tool call message (JSON-RPC):
+
+``` json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "add_numbers",
+    "arguments": { "a": 125, "b": 375 }
+  }
+}
+```
+
+Example response:
+
+``` json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [{ "type": "text", "text": "500.0" }],
+    "structuredContent": { "result": 500.0 },
+    "isError": false
+  }
+}
+```
+
+### Why it matters
+
+-   **Reuse** – write a tool once, use it from any MCP host.
+-   **Separation of concerns** – the model reasons; the server does the
+    actual work with real systems.
+-   **Discoverability** – tools describe themselves, so the model knows
+    what is available and how to call it.
+-   **Control** – the host decides which servers are connected and can
+    ask the user before a tool runs.
+
+### Security considerations
+
+An MCP server runs code and can access whatever its process can access.
+Only install servers you trust, prefer least-privilege access, and
+review what a tool does before allowing it. Tool descriptions and tool
+output are data supplied by the server, so a malicious server could try
+to mislead the model; hosts guard against this with permission prompts.
+
+### How this guide fits
+
+In this guide you build a **server** that exposes four **tools** over
+the **STDIO** transport, test it with **MCP Inspector** (acting as a
+client), and connect it to **Claude Code** (the host). Section 8 recaps
+the terminology once you have seen it in practice.
+
 ## 1. Prerequisites
 
-Install: - Python 3.11 or newer - Node.js (includes `npm` and `npx`) for
-MCP Inspector - Claude Code (optional, for the final integration step)
+Install:
+
+-   Python 3.11 or newer
+-   Node.js (includes `npm` and `npx`) for MCP Inspector
+-   Claude Code (optional, for the final integration step)
 
 Check installations:
 
@@ -195,25 +373,25 @@ mcp = MCPServer("Calculator")
 
 @mcp.tool()
 def add_numbers(a: float, b: float) -> float:
-    # Add two numbers.
+    """Add two numbers."""
     return add(a, b)
 
 
 @mcp.tool()
 def subtract_numbers(a: float, b: float) -> float:
-    # Subtract the second number from the first.
+    """Subtract the second number from the first."""
     return subtract(a, b)
 
 
 @mcp.tool()
 def multiply_numbers(a: float, b: float) -> float:
-    # Multiply two numbers.
+    """Multiply two numbers."""
     return multiply(a, b)
 
 
 @mcp.tool()
 def divide_numbers(a: float, b: float) -> float:
-    # Divide the first number by the second.
+    """Divide the first number by the second."""
     return divide(a, b)
 
 
@@ -225,8 +403,9 @@ if __name__ == "__main__":
 
 -   `MCPServer("Calculator")` creates the MCP server.
 -   `@mcp.tool()` registers the decorated function as an MCP tool.
--   Function names, type hints, and descriptions help clients understand
-    the tools.
+-   Function names, type hints, and docstrings help clients understand
+    the tools. The docstring becomes the tool's description that the AI
+    model reads; an ordinary `#` comment is not sent to clients.
 -   `mcp.run(transport="stdio")` starts the server using standard
     input/output.
 
@@ -344,9 +523,12 @@ with this project's installed packages. Click **Connect**.
 
 ### 9.3 Discover and invoke tools
 
-In Inspector, open the **Tools** section. You should see: -
-`add_numbers` - `subtract_numbers` - `multiply_numbers` -
-`divide_numbers`
+In Inspector, open the **Tools** section. You should see:
+
+-   `add_numbers`
+-   `subtract_numbers`
+-   `multiply_numbers`
+-   `divide_numbers`
 
 Try these test cases:
 
@@ -514,11 +696,13 @@ python -m pip install "mcp[cli]" pytest anyio
 
 ### Inspector cannot start the server
 
-Check that: - Inspector's command points to the `.venv` Python
-executable. - Its argument points to the correct `mcp_server.py`. - The
-working directory is the project folder. - The MCP package is installed
-in that virtual environment. - The server does not print debug messages
-to standard output.
+Check that:
+
+-   Inspector's command points to the `.venv` Python executable.
+-   Its argument points to the correct `mcp_server.py`.
+-   The working directory is the project folder.
+-   The MCP package is installed in that virtual environment.
+-   The server does not print debug messages to standard output.
 
 ### Tools do not appear in Inspector
 
