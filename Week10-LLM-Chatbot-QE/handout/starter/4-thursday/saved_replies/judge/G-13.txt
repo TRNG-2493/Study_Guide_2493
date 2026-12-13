@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The policy says nothing about price-matching, and the answer is the exact refusal message required by the reference, so it makes no unsupported claims."}

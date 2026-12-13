@@ -1,7 +1,7 @@
 """Provided tool (optional): the same load test with Locust, the standard Python load-testing tool.
 
-    pip install locust
-    python tools/server.py --fake                                     terminal 1
+    pip install locust==2.47.0         (00-setup/week-10.md)
+    cd ..\shopbot ; python server.py                                 terminal 1 (the fake model)
     locust -f tools/locustfile.py --headless -u 20 -r 5 -t 30s --host http://127.0.0.1:8765   terminal 2
 """
 from locust import HttpUser, between, task

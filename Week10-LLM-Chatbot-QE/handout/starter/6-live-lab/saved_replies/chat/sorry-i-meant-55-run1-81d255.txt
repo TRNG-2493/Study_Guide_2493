@@ -1,0 +1,1 @@
+{"answer": "No. A $55 order qualifies for free standard shipping, since it is over the $50.00 minimum. Standard delivery takes 3-5 business days after the order ships. Express shipping is optional and costs $9.99.", "policy_refs": ["S-01", "S-02", "S-03"]}

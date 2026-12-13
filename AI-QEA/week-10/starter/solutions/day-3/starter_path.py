@@ -1,6 +1,6 @@
-"""Lets Python find the starter's shared/ folder (llm.py, fake_llm.py).
+"""Lets Python find the starter's shopbot/ and shared/ folders (ShopBot, llm.py, fake_llm.py).
 
-Provided: day1.py and conftest.py import it. It looks upwards from this folder
+Provided: conftest.py and the dayN.py runners import it. It looks upwards from this folder
 for shared/fake_llm.py, so it works wherever you copied the starter.
 """
 import pathlib

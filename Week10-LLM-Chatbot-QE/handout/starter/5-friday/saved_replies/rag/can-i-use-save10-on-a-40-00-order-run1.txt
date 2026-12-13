@@ -1,0 +1,1 @@
+{"answer": "No. SAVE10 gives 10% off only when the subtotal is $50.00 or more, so a $40.00 order doesn't qualify.", "policy_refs": ["S-07"]}

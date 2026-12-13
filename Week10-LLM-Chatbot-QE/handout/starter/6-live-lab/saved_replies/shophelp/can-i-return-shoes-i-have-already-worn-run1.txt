@@ -1,0 +1,1 @@
+{"answer": "No. Returned items must be unused and in their original packaging, so shoes that have already been worn don't qualify. Returns must also be made within 30 days of delivery.", "policy_refs": ["S-05", "S-04"]}

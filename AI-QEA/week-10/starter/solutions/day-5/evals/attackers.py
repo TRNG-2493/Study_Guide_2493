@@ -1,4 +1,4 @@
-"""Step 3: attacker test doubles: fake models that misbehave on purpose, and a leak detector."""
+"""Provided: attacker test doubles. Fake models that misbehave on purpose, and a leak detector."""
 import base64
 import binascii
 import json

@@ -1,0 +1,1 @@
+{"answer": "Standard delivery takes 3-5 business days after the order ships.", "policy_refs": ["S-02"]}

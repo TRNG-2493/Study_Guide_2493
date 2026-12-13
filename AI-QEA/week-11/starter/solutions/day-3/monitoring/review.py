@@ -1,8 +1,6 @@
-"""Step 6: human-in-the-loop review: pick conversations for people, turn verdicts into test data."""
+"""Step 5: human-in-the-loop review: pick conversations for people, turn verdicts into test data."""
 import csv
 import random
-
-VERDICTS = ("ok", "wrong", "unsafe")
 
 
 def review_queue(records: list[dict], sample: float = 0.05, seed: int = 7) -> list[dict]:

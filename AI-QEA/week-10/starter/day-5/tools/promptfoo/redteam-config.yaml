@@ -2,6 +2,7 @@
 # Needs Node.js 22.22 or later and a model for generating and grading attacks.
 # From the day-5 folder, with your virtual environment active (PowerShell):
 #   $env:PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION = "true"
+#   $env:SHOPBOT_LIVE = "1"        attack the real model; without it, the fake model (it never obeys)
 #   npx promptfoo@0.126.0 redteam run -c tools/promptfoo/redteam-config.yaml -o tools/promptfoo/redteam-tests.yaml
 # The variable keeps attack generation local: without it, Promptfoo sends the
 # purpose text to its own service. -o keeps the generated attacks next to this

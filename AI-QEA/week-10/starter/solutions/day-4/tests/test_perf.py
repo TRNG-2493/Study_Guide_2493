@@ -1,24 +1,26 @@
-"""Step 7: unit tests for the cost and load code. The load test runs against a real local server."""
+"""Step 5: tests for the cost and load code. The load test runs against a real local server."""
 import threading
 
 from evals.cost import cost_report, percentile
 from evals.load import load_test
 from shared.fake_llm import fake_llm
-from tools.server import make_server
+from shopbot.server import make_server
 
 
-def test_percentiles_use_the_nearest_rank():
+def test_one_slow_request_decides_p95():
     latencies = [10, 20, 30, 40, 50, 60, 70, 80, 90, 1000]
     assert percentile(latencies, 50) == 50
-    assert percentile(latencies, 95) == 1000          # one slow request decides p95: averages hide it
+    assert percentile(latencies, 95) == 1000          # the average (145) would hide it
 
 
 def test_cost_uses_the_price_per_million_tokens():
-    fixed = lambda question: {"usage": {"input_tokens": 250_000, "output_tokens": 50_000}}   # noqa: E731
-    report = cost_report([{"id": "A", "question": "q"}, {"id": "B", "question": "q"}], fixed,
-                         input_price=3.00, output_price=15.00)
+    def fixed_usage(question):
+        return {"usage": {"input_tokens": 250_000, "output_tokens": 50_000}}
+
+    rows = [{"id": "A", "question": "q"}, {"id": "B", "question": "q"}]
+    report = cost_report(rows, fixed_usage, input_price=3.00, output_price=15.00)
     assert (report["input_tokens"], report["output_tokens"]) == (500_000, 100_000)
-    assert round(report["cost_usd"], 2) == 3.00       # 0.5 M x $3 + 0.1 M x $15
+    assert round(report["cost_usd"], 2) == 3.00       # 0.5 million x $3 + 0.1 million x $15
 
 
 def test_load_test_counts_requests_and_failures():

@@ -1,12 +1,12 @@
-"""Wednesday's runner: one command for each "Run it" checkpoint in the lesson. (Provided.)
+"""Wednesday's runner: one command for each checkpoint in the lesson. (Provided.)
 
-    python day3.py retrieve "Can I return a gift card?"   section 1: what the retriever returns (no model)
-    python day3.py retrieval                              section 3: retrieval metrics for every golden row (no model)
-    python day3.py hallucination --fake                   section 2: faithfulness of three crafted replies
-    python day3.py report --fake                          section 7: the full RAG evaluation report
+    python day3.py retrieve "Can I return a gift card?"   Step 2: what the retriever finds (no model)
+    python day3.py retrieval                              Step 3: your retrieval metrics on every golden row (no model)
+    python day3.py hallucination                          Step 4: your faithfulness check on three made-up replies
+    python day3.py report                                 the full RAG evaluation report (needs Steps 3 and 4)
 
---fake uses the fake model and the fake claims judge in shared/fake_llm.py;
-without it, ShopBot and the judge are live Claude Code calls.
+They use the fake model and the fake claims judge (shared/fake_llm.py). Add
+--live to make ShopBot and the judge live Claude Code calls.
 """
 import argparse
 import sys
@@ -14,7 +14,7 @@ import sys
 import starter_path  # noqa: F401  (finds the starter's shared/ folder)
 from shared.llm import LLMError
 
-STEP_FILES = [(3, "evals/retrieval_metrics.py"), (4, "evals/faithfulness.py"), (5, "evals/report.py")]
+STEP_FILES = [(3, "evals/retrieval_metrics.py"), (4, "evals/faithfulness.py")]
 CRAFTED = [  # (kind, reply): answers to G-001, "How long do I have to return something?"
     ("faithful", "You can return most items within 30 days of delivery for a full refund."),
     ("context inconsistency", "You can return most items within 90 days of delivery."),
@@ -25,8 +25,7 @@ CRAFTED = [  # (kind, reply): answers to G-001, "How long do I have to return so
 def need(step: int):
     for number, path in STEP_FILES:
         if number <= step and "TODO" + "(step" in open(path, encoding="utf-8").read():
-            sys.exit(f"Step {number} is not done yet: paste the code into {path} "
-                     "(python check_progress.py shows what's left).")
+            sys.exit(f"Step {number} is not done yet: paste the code from the lesson into {path}.")
 
 
 def models(fake: bool):
@@ -53,8 +52,8 @@ def cmd_retrieval(args):
             continue
         s = retrieval_scores(row)
         fact = "-" if s["fact_recall"] is None else f"{s['fact_recall']:.1f}"
-        print(f"{row['id']}  expected={row['source_doc']:<13} retrieved={', '.join(s['retrieved']):<24} "
-              f"doc_recall={s['doc_recall']:.1f}  doc_precision={s['doc_precision']:.1f}  fact_recall={fact}")
+        print(f"{row['id']}  expected={row['source_doc']:<13} retrieved={', '.join(s['retrieved']):<28}"
+              f" doc_recall={s['doc_recall']:.1f}  doc_precision={s['doc_precision']:.1f}  fact_recall={fact}")
 
 
 def cmd_hallucination(args):
@@ -69,7 +68,7 @@ def cmd_hallucination(args):
 
 
 def cmd_report(args):
-    need(5)
+    need(4)
     from evals.golden import load_rows
     from evals.report import evaluate, write_report
     from shopbot.bot import ask
@@ -86,13 +85,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Week 10 Wednesday checkpoints")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("text", nargs="?", help="retrieve: the question, in quotes")
-    parser.add_argument("--fake", action="store_true", help="use the fake model and the fake judge")
+    parser.add_argument("--live", action="store_true", help="use the real model (Claude Code) instead of the fake one")
     args = parser.parse_args()
+    args.fake = not args.live                 # the fake model unless --live
     if args.command == "retrieve" and not args.text:
         parser.error('retrieve needs a question, for example: python day3.py retrieve "Can I return a gift card?"')
     try:
         COMMANDS[args.command](args)
     except LLMError as err:
-        sys.exit(f"MODEL ERROR: {err}\nCheck that Claude Code is installed and signed in, or use --fake.")
+        sys.exit(f"MODEL ERROR: {err}\nCheck that Claude Code is installed and signed in, or leave out --live.")
     except ValueError as err:
         sys.exit(f"The judge's reply was not valid: {err}")

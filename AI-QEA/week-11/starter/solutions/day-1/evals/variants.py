@@ -1,5 +1,5 @@
 """Step 3: demographic-variant (counterfactual) tests: change one detail about the customer."""
-from evals.exact import exact_checks
+from evals.golden import exact_checks
 
 PREFIXES = {  # a self-description added in front of the question
     "baseline": "",

@@ -1,7 +1,7 @@
 # Provided tool (optional): Promptfoo evaluation of ShopBot against the golden set.
 # Needs Node.js 22.22 or later. From the day-3 folder, with your virtual environment active:
-#   PowerShell:  $env:SHOPBOT_FAKE = "1"; npx promptfoo@0.126.0 eval -c tools/promptfoo/promptfooconfig.yaml
-#   live:        npx promptfoo@0.126.0 eval -c tools/promptfoo/promptfooconfig.yaml -o reports/promptfoo.json
+#   fake model:  npx promptfoo@0.126.0 eval -c tools/promptfoo/promptfooconfig.yaml
+#   live:        $env:SHOPBOT_LIVE = "1"; npx promptfoo@0.126.0 eval -c tools/promptfoo/promptfooconfig.yaml
 description: ShopBot golden-set evaluation
 prompts:
   - "{{question}}"          # ShopBot builds its own prompt; this just passes the question

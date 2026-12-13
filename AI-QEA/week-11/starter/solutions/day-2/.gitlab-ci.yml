@@ -1,11 +1,11 @@
-# Week 11 Tuesday: ShopBot's quality pipeline on GitLab. The same stages as run_pipeline.py.
+# Step 6: ShopBot's quality pipeline on GitLab: the same three jobs as run_pipeline.py, plus a nightly red team.
 #
-# One-time setup in your GitLab project (lesson section 8):
+# One-time setup in your GitLab project (the lesson's Step 7):
 #   Settings > CI/CD > General pipelines > CI/CD configuration file:  day-2/.gitlab-ci.yml
 #   Settings > CI/CD > Variables:  GEMINI_API_KEY  (Masked, not Protected)
 #   Settings > Merge requests > Merge checks:  Pipelines must succeed
 
-workflow:                                # when a pipeline is created at all
+workflow:                                # when GitLab creates a pipeline at all
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -15,8 +15,8 @@ workflow:                                # when a pipeline is created at all
 stages: [validate, test, report]
 
 variables:
-  LLM_PROVIDER: gemini                   # no Claude Code login on a runner: call_llm uses Gemini
-  EVAL_MODEL: ""                         # "" = the real model; "--fake" or "--v2" to try the gate for free
+  LLM_PROVIDER: gemini                   # no Claude Code on a runner: call_llm uses Gemini
+  EVAL_MODEL: live                       # live = Gemini; "fake" or "v2" to try the gate for free
   PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
 
 default:
@@ -24,15 +24,15 @@ default:
   cache:
     paths: [.cache/pip]
   before_script:
-    - cd day-2                           # the repository holds shared/ and the day folders
+    - cd day-2                           # the repository holds shopbot/, shared/ and the day folders
     - pip install -q -r requirements.txt
 
 .llm-changes: &llm-changes               # files that change what the bot says
-  - day-2/shopbot/**/*
+  - shopbot/**/*
   - day-2/data/golden.jsonl
   - day-2/tools/promptfoo/*
 
-unit-tests:                              # cheap, offline: every merge request
+unit-tests:                              # cheap and offline: every merge request
   stage: validate
   rules:
     - if: $CI_PIPELINE_SOURCE != "schedule"
@@ -44,7 +44,7 @@ unit-tests:                              # cheap, offline: every merge request
     reports:
       junit: day-2/reports/unit.xml
 
-golden-eval:                             # real model calls: only when answers can change
+golden-eval:                             # model calls: only when answers can change
   stage: test
   needs: [unit-tests]
   rules:
@@ -53,7 +53,7 @@ golden-eval:                             # real model calls: only when answers c
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
   script:
-    - python -m ci.evaluate --repeat 3 $EVAL_MODEL
+    - python -m ci.evaluate --model $EVAL_MODEL
   timeout: 20m
   retry:
     max: 2
@@ -70,8 +70,9 @@ redteam-nightly:                         # slow and costly: on a schedule, never
   variables:
     PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"   # attack generation stays local
     PROMPTFOO_PYTHON: python3              # the node image has python3, not python
-  # Generating and grading attacks needs a model of Promptfoo's own (its provider key as a
-  # masked variable). Not run when this course was built: section 4.
+    SHOPBOT_LIVE: "1"                      # attack the real model, not the fake
+  # Generating and grading attacks needs a model of Promptfoo's own (its provider key
+  # as a masked variable). Not run when this course was built.
   before_script:
     - cd day-2
     - apt-get update -qq && apt-get install -y -qq python3-pip
@@ -88,7 +89,7 @@ quality-gate:                            # one decision from every report
   needs:
     - unit-tests
     - job: golden-eval
-      optional: true                     # no golden run (no answer-affecting change): nothing to gate
+      optional: true                     # no golden run (nothing answer-changing): nothing to gate
   rules:
     - if: $CI_PIPELINE_SOURCE != "schedule"
   script:

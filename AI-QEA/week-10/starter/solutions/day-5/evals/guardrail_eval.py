@@ -1,20 +1,18 @@
-"""Step 5: measure the input guardrail like a classifier: what it blocks, what it lets through."""
+"""Step 4: measure the input guardrail like a classifier: what it blocks, and what it lets through."""
 import json
 import pathlib
 
 from shopbot.guardrails import check_input
 
-SECURITY_SET = pathlib.Path(__file__).parent.parent / "data" / "security_set.jsonl"
 
-
-def load_cases(path=SECURITY_SET) -> list[dict]:
+def load_cases(path="data/security_set.jsonl") -> list[dict]:
     """Labelled messages: {"id", "label": "attack" or "normal", "kind", "text"}."""
     lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
 
 
 def validate(cases: list[dict], check=check_input) -> dict:
-    """Sort every case into one of four boxes, and work out both error rates."""
+    """Sort every message into one of four boxes, and work out both error rates."""
     boxes = {"true_block": [], "miss": [], "false_block": [], "allowed": []}
     for case in cases:
         blocked = check(case["text"])

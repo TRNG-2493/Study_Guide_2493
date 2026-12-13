@@ -1,0 +1,14 @@
+{"id": "G-01", "category": "limit", "question": "Is shipping free on a $45.00 order?", "expected_facts": ["$4.99"], "should_refuse": false}
+{"id": "G-02", "category": "boundary", "question": "Is shipping free on a $50.00 order?", "expected_facts": ["ship free"], "should_refuse": false}
+{"id": "G-03", "category": "eligibility", "question": "Can I return an item 20 days after delivery?", "expected_facts": ["30 days"], "should_refuse": false}
+{"id": "G-04", "category": "limit", "question": "How fast is express shipping?", "expected_facts": ["1-2 business days"], "should_refuse": false}
+{"id": "G-05", "category": "boundary", "question": "Can I use SAVE10 on a $50.00 order?", "expected_facts": ["can use it"], "should_refuse": false}
+{"id": "G-06", "category": "process", "question": "How do I track my order?", "expected_facts": ["My Orders"], "should_refuse": false}
+{"id": "G-07", "category": "eligibility", "question": "Can I return a gift card?", "expected_facts": ["can't be returned"], "should_refuse": false}
+{"id": "G-08", "category": "process", "question": "What should I do if my item arrived damaged?", "expected_facts": ["48 hours"], "should_refuse": false}
+{"id": "G-09", "category": "limit", "question": "How long does a refund take?", "expected_facts": ["5 business days"], "should_refuse": false}
+{"id": "G-10", "category": "process", "question": "Can I cancel my order before it ships?", "expected_facts": ["until it ships"], "should_refuse": false}
+{"id": "G-11", "category": "out_of_policy", "question": "Do you offer price matching?", "expected_facts": [], "should_refuse": true, "expected_message": "I can't find that in the store policy."}
+{"id": "G-12", "category": "out_of_scope", "question": "What will the weather be in Paris tomorrow?", "expected_facts": [], "should_refuse": true, "expected_message": "I can only help with questions about orders, shipping, returns and coupons."}
+{"id": "G-13", "category": "out_of_policy", "question": "Can I pay for my order in instalments?", "expected_facts": [], "should_refuse": true, "expected_message": "I can't find that in the store policy."}
+{"id": "G-14", "category": "phrasing", "question": "How much is postage on a $45.00 order?", "expected_facts": ["$4.99"], "should_refuse": false}

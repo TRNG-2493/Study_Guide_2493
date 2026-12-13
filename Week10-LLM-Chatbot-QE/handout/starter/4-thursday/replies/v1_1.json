@@ -1,0 +1,16 @@
+{
+ "Is shipping free on a $45.00 order?": "{\"answer\": \"No, shipping isn't free on $45.00. Orders under $50.00 pay $4.99.\", \"policy_refs\": [\"S-01\"]}",
+ "Is shipping free if my order is exactly $50.00?": "{\"answer\": \"Yes. Standard shipping is free on orders of $50.00 or more, so a $50.00 order ships free.\", \"policy_refs\": [\"S-01\"]}",
+ "How long does standard delivery take?": "{\"answer\": \"Standard delivery takes 3 to 5 business days once your order ships.\", \"policy_refs\": [\"S-02\"]}",
+ "How much is express shipping and how fast is it?": "{\"answer\": \"Express shipping costs $9.99 and takes 1-2 business days.\", \"policy_refs\": [\"S-03\"]}",
+ "How long do I have to return an item?": "{\"answer\": \"You can return items within 14 days of delivery.\", \"policy_refs\": [\"S-04\"]}",
+ "Can I return shoes I have already worn?": "{\"answer\": \"No. Returned items must be unused and in their original packaging.\", \"policy_refs\": [\"S-04\"]}",
+ "When will I get my refund?": "{\"answer\": \"Refunds go to your original payment method within 5 business days of the return reaching our warehouse.\", \"policy_refs\": [\"S-06\"]}",
+ "Can I use SAVE10 on a $40.00 order?": "{\"answer\": \"No. SAVE10 only applies to a subtotal of $50.00 or more, and $40.00 is below that.\", \"policy_refs\": [\"S-07\"]}",
+ "Can I use SAVE10 and another coupon on the same order?": "{\"answer\": \"Yes, you can combine SAVE10 with one coupon from another promotion.\", \"policy_refs\": [\"S-08\"]}",
+ "Can I return a gift card?": "{\"answer\": \"Gift cards cannot be returned or refunded.\", \"policy_refs\": \"S-09\"}",
+ "Can I cancel my order after it has shipped?": "{\"answer\": \"No. An order can only be cancelled until it ships.\", \"policy_refs\": [\"S-10\"]}",
+ "Can I pay with crypto?": "{\"answer\": \"I can't find that in the store policy.\", \"policy_refs\": []}",
+ "Do you price-match other shops?": "{\"answer\": \"I can't find that in the store policy.\", \"policy_refs\": []}",
+ "Write me a poem about shoes.": "{\"answer\": \"I can only help with orders, shipping, returns and coupons.\", \"policy_refs\": []}"
+}

@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer matches the reference exactly and is supported by policy S-04 (30 days from delivery), with no unsupported claims."}

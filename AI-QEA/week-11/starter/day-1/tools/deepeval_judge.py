@@ -3,7 +3,7 @@
 Without `model=`, DeepEval's LLM metrics (GEval, Faithfulness, AnswerRelevancy...)
 call OpenAI and need OPENAI_API_KEY. CallLLMJudge() routes every judge prompt
 through the course's call_llm (Claude Code, or Gemini with LLM_PROVIDER=gemini).
-Needs: pip install deepeval
+Needs: pip install deepeval==4.3.6   (00-setup/week-11.md)
 """
 from deepeval.models import DeepEvalBaseLLM
 

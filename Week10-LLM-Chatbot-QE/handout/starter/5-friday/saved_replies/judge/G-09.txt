@@ -1,0 +1,1 @@
+{"score": 1, "pass": false, "reason": "The answer says SAVE10 can be combined with another coupon, contradicting the reference answer and policy S-08, which allows only one coupon per order."}

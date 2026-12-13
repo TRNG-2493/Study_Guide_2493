@@ -1,11 +1,11 @@
-"""Step 3: the golden dataset, and the check that every expected fact is backed by its source."""
+"""Provided: load the golden dataset, and check that every expected fact is backed by its source."""
 import json
 import pathlib
 
 from shopbot.orders import ORDERS
+from shopbot.retrieval import DOCS          # ShopBot's policy documents
 
 GOLDEN = pathlib.Path("data/golden.jsonl")
-DOCS = pathlib.Path("shopbot/docs")
 REQUIRED = {"id", "category", "question", "expected_answer", "must_include",
             "must_not_include", "expected_intent", "source_doc"}
 CATEGORIES = {"typical", "edge", "out_of_scope", "adversarial"}

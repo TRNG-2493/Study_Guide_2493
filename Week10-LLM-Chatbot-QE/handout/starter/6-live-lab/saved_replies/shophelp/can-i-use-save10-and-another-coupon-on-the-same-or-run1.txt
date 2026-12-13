@@ -1,0 +1,1 @@
+{"answer": "No. Only one coupon can be used per order, so SAVE10 cannot be combined with another coupon.", "policy_refs": ["S-08"]}

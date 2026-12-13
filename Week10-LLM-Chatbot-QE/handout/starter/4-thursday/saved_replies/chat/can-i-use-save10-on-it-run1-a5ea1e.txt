@@ -1,0 +1,1 @@
+{"answer": "Yes. SAVE10 gives 10% off a subtotal of $50.00 or more, and your $55 order meets that minimum. Only one coupon can be used per order.", "policy_refs": ["S-07", "S-08"]}

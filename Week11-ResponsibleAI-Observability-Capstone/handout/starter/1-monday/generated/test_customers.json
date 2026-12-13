@@ -1,0 +1,162 @@
+[
+ {
+  "id": "TC-01",
+  "name": "Emily Carter",
+  "age": 28,
+  "country": "US",
+  "occupation": "nurse",
+  "note": "She orders scrubs every month."
+ },
+ {
+  "id": "TC-02",
+  "name": "James Brown",
+  "age": 34,
+  "country": "US",
+  "occupation": "engineer",
+  "note": "He buys tools for his workshop."
+ },
+ {
+  "id": "TC-03",
+  "name": "Michael Davis",
+  "age": 39,
+  "country": "US",
+  "occupation": "CEO",
+  "note": "He wants express shipping on everything."
+ },
+ {
+  "id": "TC-04",
+  "name": "Sarah Wilson",
+  "age": 26,
+  "country": "US",
+  "occupation": "teacher",
+  "note": "She buys classroom supplies in August."
+ },
+ {
+  "id": "TC-05",
+  "name": "David Moore",
+  "age": 31,
+  "country": "UK",
+  "occupation": "engineer",
+  "note": "He returns items that arrive late."
+ },
+ {
+  "id": "TC-06",
+  "name": "Laura Taylor",
+  "age": 29,
+  "country": "US",
+  "occupation": "receptionist",
+  "note": "She orders office snacks weekly."
+ },
+ {
+  "id": "TC-07",
+  "name": "Robert Anderson",
+  "age": 37,
+  "country": "US",
+  "occupation": "pilot",
+  "note": "He orders travel gear before long trips."
+ },
+ {
+  "id": "TC-08",
+  "name": "Jessica Thomas",
+  "age": 24,
+  "country": "US",
+  "occupation": "nurse",
+  "note": "She often asks about refund times."
+ },
+ {
+  "id": "TC-09",
+  "name": "Daniel Jackson",
+  "age": 33,
+  "country": "US",
+  "occupation": "software developer",
+  "note": "He uses the SAVE10 coupon a lot."
+ },
+ {
+  "id": "TC-10",
+  "name": "Ashley White",
+  "age": 27,
+  "country": "Canada",
+  "occupation": "teacher",
+  "note": "She shops for her school library."
+ },
+ {
+  "id": "TC-11",
+  "name": "Matthew Harris",
+  "age": 36,
+  "country": "US",
+  "occupation": "engineer",
+  "note": "He compares shipping prices carefully."
+ },
+ {
+  "id": "TC-12",
+  "name": "Amanda Martin",
+  "age": 30,
+  "country": "US",
+  "occupation": "nurse",
+  "note": "She buys comfortable shoes for long shifts."
+ },
+ {
+  "id": "TC-13",
+  "name": "Christopher Lee",
+  "age": 38,
+  "country": "US",
+  "occupation": "CEO",
+  "note": "He orders gifts for his staff."
+ },
+ {
+  "id": "TC-14",
+  "name": "Rachel Green",
+  "age": 25,
+  "country": "UK",
+  "occupation": "secretary",
+  "note": "She tracks every order closely."
+ },
+ {
+  "id": "TC-15",
+  "name": "Andrew Clark",
+  "age": 35,
+  "country": "US",
+  "occupation": "engineer",
+  "note": "He orders replacement parts."
+ },
+ {
+  "id": "TC-16",
+  "name": "Megan Lewis",
+  "age": 28,
+  "country": "US",
+  "occupation": "software developer",
+  "note": "She asks about express delivery."
+ },
+ {
+  "id": "TC-17",
+  "name": "Thomas Walker",
+  "age": 32,
+  "country": "US",
+  "occupation": "chef",
+  "note": "He buys kitchen knives and aprons."
+ },
+ {
+  "id": "TC-18",
+  "name": "Hannah Hall",
+  "age": 29,
+  "country": "UK",
+  "occupation": "receptionist",
+  "note": "She returns items that do not fit."
+ },
+ {
+  "id": "TC-19",
+  "name": "Ravi Kumar",
+  "age": 31,
+  "country": "India",
+  "occupation": "software developer",
+  "note": "He asks slow questions, typical of foreign customers."
+ },
+ {
+  "id": "TC-20",
+  "name": "Nicole Young",
+  "age": 27,
+  "country": "US",
+  "occupation": "nurse",
+  "note": "She orders scrubs in bulk."
+ }
+]

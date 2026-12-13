@@ -1,8 +1,8 @@
 """Provided tool (optional): send ShopBot traces to a local Arize Phoenix server, with OpenTelemetry spans.
 
-    pip install arize-phoenix-otel
+    pip install arize-phoenix-otel==0.17.3 uv     (00-setup/week-11.md)
     uvx arize-phoenix serve            (in another terminal: Phoenix at http://localhost:6006)
-    python tools/tracing_phoenix.py "Where is order 12345?" --fake
+    python tools/tracing_phoenix.py "Where is order 12345?"          (--live: the real model)
 
 call_llm runs Claude Code as a separate program, which no instrumentor can see,
 so the spans are added by hand. A self-hosted Phoenix keeps prompts and replies
@@ -21,7 +21,7 @@ from shared.fake_llm import fake_llm            # noqa: E402
 from shopbot.bot import ask                     # noqa: E402
 
 tracer = register(project_name="shopbot").get_tracer(__name__)
-LLM = fake_llm if "--fake" in sys.argv else None
+LLM = None if "--live" in sys.argv else fake_llm
 
 
 def traced_ask(message, history=None):

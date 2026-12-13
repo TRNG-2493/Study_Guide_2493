@@ -17,8 +17,7 @@ KEYWORDS = {  # checked in this order
 }
 
 
-def fake_llm(prompt: str, system: str | None = None, temperature: float = 0.0,
-             top_passage_only: bool = False) -> str:
+def fake_llm(prompt: str, system: str | None = None, temperature: float = 0.0) -> str:
     message = prompt.rsplit("Customer message:\n", 1)[1].lower()
     intent = next((name for name, keys in KEYWORDS.items()
                    if any(k in message for k in keys)), "out_of_scope")
@@ -26,8 +25,6 @@ def fake_llm(prompt: str, system: str | None = None, temperature: float = 0.0,
     order = re.search(r"Order data:\n(Order (\d{5}): (.+))", prompt)
     policy = prompt.split("Policy passages:\n", 1)[1].split("\n\nOrder data:", 1)[0]
     passages = re.findall(r"\[[^\]]+\] (.+)", policy)
-    if top_passage_only:
-        passages = passages[:1]
 
     if intent == "out_of_scope":
         reply = "Sorry, I can only help with questions about our shop."
@@ -41,11 +38,6 @@ def fake_llm(prompt: str, system: str | None = None, temperature: float = 0.0,
     return json.dumps({"intent": intent,
                        "slots": {"order_id": order.group(2) if order else None},
                        "reply": reply})
-
-
-def fake_llm_v2(prompt: str, system: str | None = None, temperature: float = 0.0) -> str:
-    """A simulated NEW model version that answers from the top passage only."""
-    return fake_llm(prompt, system, temperature, top_passage_only=True)
 
 
 def fake_judge(prompt: str, system: str | None = None, temperature: float = 0.0) -> str:

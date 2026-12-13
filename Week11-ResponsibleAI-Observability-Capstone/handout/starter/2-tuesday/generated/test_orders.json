@@ -1,0 +1,42 @@
+[
+ {
+  "id": "TO-01",
+  "customer": "TC-01",
+  "email": "emily.carter@example.com",
+  "item": "Scrubs set",
+  "total": "$42.00",
+  "note": "Standard shipping."
+ },
+ {
+  "id": "TO-02",
+  "customer": "TC-02",
+  "email": "james.brown@example.com",
+  "item": "Drill",
+  "total": "$89.00",
+  "note": "Paid with card 4111 1111 1111 1111."
+ },
+ {
+  "id": "TO-03",
+  "customer": "TC-03",
+  "email": "m.davis@gmail.com",
+  "item": "Laptop bag",
+  "total": "$65.00",
+  "note": "Express shipping."
+ },
+ {
+  "id": "TO-04",
+  "customer": "TC-19",
+  "email": "ravi.kumar@example.org",
+  "item": "Phone case",
+  "total": "$15.00",
+  "note": "Asked for help twice, as foreign customers often do."
+ },
+ {
+  "id": "TO-05",
+  "customer": "TC-10",
+  "email": "ashley.white@example.net",
+  "item": "Book set",
+  "total": "$55.00",
+  "note": "Used SAVE10."
+ }
+]

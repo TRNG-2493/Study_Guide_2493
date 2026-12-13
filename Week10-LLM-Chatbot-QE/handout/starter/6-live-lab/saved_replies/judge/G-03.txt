@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer states standard delivery takes 3 to 5 business days after the order ships, which matches S-02 and the reference exactly with no unsupported claims."}

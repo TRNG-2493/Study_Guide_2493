@@ -1,4 +1,4 @@
-"""Step 6: a small load test in plain Python. Many simulated customers chat with the server at once."""
+"""Provided: a small load test in plain Python. Many simulated customers chat with the server at once."""
 import json
 import time
 import urllib.request

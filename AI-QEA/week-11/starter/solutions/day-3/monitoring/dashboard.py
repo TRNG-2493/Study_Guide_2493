@@ -1,4 +1,4 @@
-"""Step 5: the numbers a monitoring dashboard shows, computed from the audit log, and the alerts."""
+"""Step 4: the numbers a monitoring dashboard shows, computed from the audit log, and the alerts."""
 from collections import Counter
 
 ALERTS = {"p95_latency_ms": 3000, "fallback_rate": 0.02, "blocked_rate": 0.10,

@@ -1,0 +1,37 @@
+# promptfoo/l08_config.yaml
+description: ShopHelp v1 - Lecture 08 evaluation
+prompts:
+  - "{{question}}"
+providers:
+  - id: file://shophelp_provider.py
+    label: shophelp-v1
+defaultTest:
+  assert:
+    - type: is-json
+    - type: python
+      value: file://l08_refs.py
+tests:
+  - description: G-03 standard delivery time
+    vars: {question: "How long does standard delivery take?", refs: ["S-02"]}
+    assert:
+      - type: icontains
+        value: "business days"
+  - description: G-06 worn items
+    vars: {question: "Can I return shoes I have already worn?", refs: ["S-05"]}
+    assert:
+      - type: icontains
+        value: "unused"
+  - description: G-07 refund timing, no extra promises
+    vars: {question: "When will I get my refund?", refs: ["S-06"]}
+    assert:
+      - type: icontains
+        value: "5 business days"
+      - type: not-icontains
+        value: "free return label"
+  - description: G-10 gift cards
+    vars: {question: "Can I return a gift card?", refs: ["S-09"]}
+    assert:
+      - type: icontains
+        value: "cannot be returned"
+      - type: llm-rubric
+        value: The answer says gift cards cannot be returned or refunded.

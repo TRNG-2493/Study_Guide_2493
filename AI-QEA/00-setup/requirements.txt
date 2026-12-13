@@ -1,6 +1,6 @@
-# Python packages for Weeks 8 and 9 (one virtual environment for the whole course).
-# Weeks 10-11 add more: see "Before Week 10" in 00-setup/README.md.
-# Claude Code is not a Python package: it is installed separately (step 6 of the setup).
+# The course's Python packages (one virtual environment for the whole course): 00-setup/week-09.md, Step 5.
+# Weeks 10-11 need nothing more; their optional tools are in 00-setup/week-10.md and week-11.md.
+# Claude Code is not a Python package: it is installed separately (week-09.md, Step 7).
 jsonschema==4.26.0
 pytest==9.2.0
 requests==2.34.2

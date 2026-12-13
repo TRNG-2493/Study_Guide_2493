@@ -1,6 +1,6 @@
 """Provided tool (optional): grade ShopBot's golden answers with DeepEval's GEval.
 
-    pip install deepeval
+    pip install deepeval==4.3.6        (00-setup/week-10.md)
     python tools/deepeval_golden.py G-001 G-005      the rows to grade (each: 1 ShopBot call + judge calls)
 
 ShopBot and the judge both use the real model. Calibrate the judge first

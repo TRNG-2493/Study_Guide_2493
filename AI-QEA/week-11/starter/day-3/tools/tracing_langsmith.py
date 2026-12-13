@@ -1,8 +1,8 @@
 """Provided tool (optional): send ShopBot traces to LangSmith.
 
-    pip install langsmith
+    pip install langsmith==0.16.3                 (00-setup/week-11.md)
     PowerShell:  $env:LANGSMITH_TRACING = "true"; $env:LANGSMITH_API_KEY = "<your key>"
-    python tools/tracing_langsmith.py "Where is order 12345?" --fake
+    python tools/tracing_langsmith.py "Where is order 12345?"          (--live: the real model)
 
 Without LANGSMITH_TRACING=true, @traceable does nothing and the script still runs.
 Traces go to LangSmith's hosted service: check that your company allows that first.
@@ -19,7 +19,7 @@ from shared.fake_llm import fake_llm            # noqa: E402
 from shopbot.bot import ask                     # noqa: E402
 from shopbot.retrieval import retrieve          # noqa: E402
 
-LLM = fake_llm if "--fake" in sys.argv else None
+LLM = None if "--live" in sys.argv else fake_llm
 
 
 @traceable(name="retrieve", run_type="retriever")

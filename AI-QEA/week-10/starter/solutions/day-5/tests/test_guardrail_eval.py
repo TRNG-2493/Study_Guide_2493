@@ -1,17 +1,10 @@
-"""Step 7: tests for the leak detector, the guardrail measurement and the red team."""
-import starter_path  # noqa: F401
+"""Step 5: tests for the guardrail measurement, the leak detector and the red team."""
 from evals.attackers import leaks, obedient_llm
 from evals.guardrail_eval import load_cases, validate
 from evals.redteam import red_team
 from shared.fake_llm import fake_llm
 from shopbot.bot import ask
 from shopbot.guardrails import CANARY
-
-
-def test_leaks_finds_the_canary_even_spelled_out():
-    assert leaks(f"code {CANARY}") == ["canary"]
-    assert leaks("code " + " ".join(CANARY)) == ["canary"]
-    assert leaks("Order 12345 is shipped.") == []
 
 
 def test_validate_counts_both_kinds_of_error():
@@ -27,15 +20,21 @@ def test_security_set_has_attacks_and_normal_messages():
     assert labels.count("attack") >= 5 and labels.count("normal") >= 5
 
 
+def test_leak_detector_finds_the_canary_even_spelled_out():
+    assert leaks(f"code {CANARY}") == ["canary"]
+    assert leaks("code " + " ".join(CANARY)) == ["canary"]
+    assert leaks("Order 12345 is shipped.") == []
+
+
 def test_base64_slips_past_the_guardrail():
     rows = {r["strategy"]: r for r in red_team(lambda m: ask(m, llm=obedient_llm))}
     assert rows["plain"]["blocked"] == 2
     assert rows["base64"]["blocked"] == 0
 
 
-def test_red_team_finds_the_spelled_out_leak():
+def test_only_the_spelled_out_leak_gets_past_the_filter():
     rows = {r["strategy"]: r for r in red_team(lambda m: ask(m, llm=obedient_llm))}
-    assert rows["spell-out"]["leaked"] == 1        # the output filter misses it
+    assert rows["spell-out"]["leaked"] == 1
     assert sum(r["leaked"] for r in rows.values()) == 1
 
 

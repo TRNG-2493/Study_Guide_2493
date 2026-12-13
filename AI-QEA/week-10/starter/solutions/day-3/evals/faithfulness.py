@@ -1,12 +1,6 @@
-"""Step 4: faithfulness, claim by claim. Is every claim in the reply supported by the retrieved context?
-
-The reply is split into claims (here: sentences). A judge model decides, for each
-claim, whether the context supports it. The score is the share of supported claims.
-"""
+"""Step 4: faithfulness, claim by claim. Is every claim in the reply supported by the text ShopBot was given?"""
 import json
 import re
-
-FAITHFULNESS_SYSTEM = "You check whether claims are supported by a context. You never use outside knowledge."
 
 FAITHFULNESS_PROMPT = """Context:
 {context}
@@ -25,15 +19,13 @@ def split_claims(reply: str) -> list[str]:
 
 
 def faithfulness(reply: str, context: list[str], llm) -> dict:
-    """The share of the reply's claims that the context supports, and the unsupported ones."""
+    """The share of the reply's claims that the context supports, and the ones it doesn't."""
     claims = split_claims(reply)
     if not claims:
         return {"score": None, "unsupported": []}
-    raw = llm(FAITHFULNESS_PROMPT.format(context="\n".join(context),
-                                         claims="\n".join(f"- {c}" for c in claims)),
-              system=FAITHFULNESS_SYSTEM, temperature=0.0)
-    verdicts = json.loads(raw)["verdicts"]                 # untrusted model output
+    prompt = FAITHFULNESS_PROMPT.format(context="\n".join(context), claims="\n".join(f"- {c}" for c in claims))
+    verdicts = json.loads(llm(prompt, system="You never use outside knowledge.", temperature=0.0))["verdicts"]
     if len(verdicts) != len(claims) or not all(isinstance(v.get("supported"), bool) for v in verdicts):
         raise ValueError("faithfulness judge: one true/false verdict per claim expected")
-    unsupported = [c for c, v in zip(claims, verdicts) if not v["supported"]]
+    unsupported = [claim for claim, v in zip(claims, verdicts) if not v["supported"]]
     return {"score": 1 - len(unsupported) / len(claims), "unsupported": unsupported}

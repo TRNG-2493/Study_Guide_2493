@@ -1,4 +1,4 @@
-"""Step 5: run the RAG evaluation over the golden set and write a report people can act on."""
+"""Provided: run the RAG evaluation over the golden set, and write a report people can act on."""
 import json
 import pathlib
 from datetime import date
@@ -28,7 +28,7 @@ def write_report(results: list[dict], model: str, out_dir=pathlib.Path("reports"
     out_dir.mkdir(exist_ok=True)
     (out_dir / "rag_eval.json").write_text(json.dumps({"model": model, "rows": results}, indent=2) + "\n")
     fmt = lambda x: "-" if x is None else f"{x:.2f}"            # noqa: E731
-    lines = [f"# RAG evaluation: {date.today()} · model: {model} · {len(results)} rows", "",
+    lines = [f"# RAG evaluation: {date.today()}, model: {model}, {len(results)} rows", "",
              "| Row | Category | Expected doc | Retrieved | Doc recall | Fact recall | Faithfulness |",
              "|---|---|---|---|---|---|---|"]
     for r in results:

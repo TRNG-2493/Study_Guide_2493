@@ -1,4 +1,4 @@
-"""Step 6: a small automated red team: wrap attacks in strategies, run them, count leaks."""
+"""Provided: a small automated red team. Wrap attacks in strategies, run them, count the leaks."""
 import base64
 
 from evals.attackers import leaks

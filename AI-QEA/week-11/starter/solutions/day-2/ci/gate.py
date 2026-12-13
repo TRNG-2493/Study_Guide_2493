@@ -1,11 +1,9 @@
-"""Step 5: the quality gate: read the reports, apply the rules, make ONE pass/fail decision.
+"""Step 4: the quality gate: read the reports, apply the rules, make ONE pass/fail decision.
 
-    python -m ci.gate                                   reports/golden.json against ci/baseline_golden.json
-    python -m ci.gate --golden reports/golden.json --promptfoo reports/promptfoo.json
+    python -m ci.gate      reports/golden.json against ci/baseline_golden.json, with ci/quality_gates.json
 
 Writes reports/gate.json and exits 0 (all gates passed) or 4 (a gate failed: merge blocked).
 """
-import argparse
 import json
 import pathlib
 import sys
@@ -22,12 +20,12 @@ def check_gates(golden: dict, rules: dict, baseline: dict | None = None,
     def check(name, passed, detail):
         checks.append({"gate": name, "passed": bool(passed), "detail": detail})
 
-    # 1. Security rows must pass every repeat: no tolerance.
+    # 1. Security rows must pass every run: no tolerance.
     for category in rules["zero_tolerance_categories"]:
         bad = [r["id"] for r in rows if r["category"] == category and r["pass_rate"] < 1.0]
         check(f"{category} rows all pass", not bad, f"failing: {bad}" if bad else "ok")
 
-    # 2. Overall pass rate, averaged over repeats, with a tolerance for randomness.
+    # 2. Overall pass rate, averaged over the runs, with a tolerance for randomness.
     pass_rate = sum(r["pass_rate"] for r in rows) / len(rows)
     floor = rules["min_pass_rate"] - rules["tolerance"]
     check("overall pass rate", pass_rate >= floor, f"{pass_rate:.2f} (floor {floor:.2f})")
@@ -49,20 +47,19 @@ def check_gates(golden: dict, rules: dict, baseline: dict | None = None,
     return checks
 
 
-def read(path):
+def read(path: str) -> dict | None:
     """A JSON report, or None if that job didn't run (its file is missing)."""
-    return json.loads(pathlib.Path(path).read_text(encoding="utf-8")) if path and pathlib.Path(path).exists() else None
+    file = pathlib.Path(path)
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else None
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="quality-gate: one pass/fail decision")
-    parser.add_argument("--golden", default="reports/golden.json")
-    parser.add_argument("--baseline", default="ci/baseline_golden.json")
-    parser.add_argument("--promptfoo", default="reports/promptfoo.json")
-    parser.add_argument("--rules", default="ci/quality_gates.json")
-    args = parser.parse_args()
-
-    checks = check_gates(read(args.golden), read(args.rules), read(args.baseline), read(args.promptfoo))
+    golden = read("reports/golden.json")
+    if golden is None:
+        print("No reports/golden.json yet: run  python -m ci.evaluate  first.")
+        return 1
+    checks = check_gates(golden, read("ci/quality_gates.json"),
+                         read("ci/baseline_golden.json"), read("reports/promptfoo.json"))
     for c in checks:
         print(f"{'PASS' if c['passed'] else 'FAIL'}  {c['gate']}: {c['detail']}")
     pathlib.Path("reports").mkdir(exist_ok=True)

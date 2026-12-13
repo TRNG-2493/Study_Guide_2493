@@ -1,0 +1,1 @@
+{"answer": "Items can be returned within 30 days of delivery.", "policy_refs": ["S-04"]}

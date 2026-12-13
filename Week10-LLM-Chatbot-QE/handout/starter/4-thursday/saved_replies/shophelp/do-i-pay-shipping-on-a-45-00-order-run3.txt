@@ -1,0 +1,1 @@
+{"answer": "Yes. Standard shipping is free on orders of $50.00 or more, so a $45.00 order pays $4.99 for standard shipping.", "policy_refs": ["S-01"]}

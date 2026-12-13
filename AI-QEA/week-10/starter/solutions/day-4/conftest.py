@@ -16,6 +16,6 @@ def pytest_addoption(parser):
 @pytest.fixture
 def ask(request):
     """ask(message, history=None): ShopBot with the fake model, or the real one with --live."""
-    from shopbot.bot import ask as shopbot_ask      # imported here: works before Step 6 is done
+    from shopbot.bot import ask as shopbot_ask
     llm = None if request.config.getoption("--live") else fake_llm
     return lambda message, history=None: shopbot_ask(message, history, llm=llm)

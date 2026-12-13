@@ -1,0 +1,9 @@
+# promptfoo/promptfooconfig.yaml
+# Real Promptfoo reads this file. In class, promptfoo/mini_promptfoo_ci.py reads it instead.
+description: ShopHelp golden v2 in CI
+prompts:
+  - "{{question}}"
+providers:
+  - id: file://shophelp_provider.py
+    label: shophelp
+tests: file://golden_tests.yaml

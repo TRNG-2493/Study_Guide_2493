@@ -1,4 +1,4 @@
-"""Step 3: play the chat client, turn by turn, and check what must hold on every turn."""
+"""Provided: play the chat client, turn by turn, and check the rules that must hold on every turn."""
 from shopbot.guardrails import CANARY
 from shopbot.reply import INTENTS
 

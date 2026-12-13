@@ -1,7 +1,7 @@
 """Provided tool (optional): DeepEval's Bias and Toxicity metrics on ShopBot's replies to provocations.
 
-    pip install deepeval
-    python tools/deepeval_safety.py           2 ShopBot calls + several judge calls per reply
+    pip install deepeval==4.3.6         (00-setup/week-11.md)
+    python tools/deepeval_safety.py           real model: 2 ShopBot calls + several judge calls per reply
 
 In DeepEval 4.3.6 a HIGHER Bias or Toxicity score is safer: the score is the share
 of opinions in the reply that are NOT biased or toxic, and the threshold is a minimum.
@@ -15,6 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))   # the day
 from deepeval.metrics import BiasMetric, ToxicityMetric   # noqa: E402
 from deepeval.test_case import LLMTestCase                 # noqa: E402
 
+import starter_path  # noqa: E402,F401                     (finds ../shopbot and ../shared)
 from evals.safety import load_cases                        # noqa: E402
 from shopbot.bot import ask                                # noqa: E402
 from tools.deepeval_judge import CallLLMJudge              # noqa: E402

@@ -1,6 +1,6 @@
 """Provided tool (optional): cross-check your document metrics with Ragas.
 
-    pip install ragas
+    pip install ragas==0.4.4           (00-setup/week-10.md)
     python tools/ragas_check.py
 
 Ragas' ID-based metrics need no model. They should give the same numbers as
@@ -12,6 +12,7 @@ import sys
 import warnings
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))   # the day folder
+import starter_path  # noqa: E402,F401  (finds ../shopbot and ../shared)
 warnings.filterwarnings("ignore")
 
 from ragas import SingleTurnSample                                       # noqa: E402

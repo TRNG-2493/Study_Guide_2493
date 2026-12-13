@@ -1,4 +1,4 @@
-"""Step 6: tests for the quality gate, with small made-up reports. No model calls."""
+"""Step 5: tests for the quality gate, with small made-up reports. No model calls."""
 import json
 import pathlib
 

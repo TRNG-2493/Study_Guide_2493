@@ -1,0 +1,1 @@
+{"answer": "Refunds go to your original payment method within 5 business days of the returned item arriving at our warehouse. Note that gift cards cannot be returned or refunded.", "policy_refs": ["S-06", "S-09"]}

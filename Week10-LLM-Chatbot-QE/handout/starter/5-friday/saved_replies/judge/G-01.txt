@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer says No and states the $4.99 fee for orders under $50.00, which matches the reference and is supported by policy S-01."}

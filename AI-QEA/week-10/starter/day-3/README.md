@@ -2,84 +2,42 @@
 
 Your folder for [Wednesday's lesson](../../day-3-rag-and-evaluation-frameworks.md). Run every command from inside this folder (`day-3`), with your virtual environment active.
 
-```text
-python check_progress.py          which steps are done, and the next one
-python day3.py <command> --fake   the "Run it" checkpoints in the lesson
-python -m pytest tests            all tests, Monday's and Tuesday's included
-```
+**Today in one sentence:** when ShopBot answers wrong, you measure whether the retriever found the wrong text or the model misused the right text, then see how Promptfoo, DeepEval and Ragas measure the same things.
 
-**Today in one sentence:** you evaluate ShopBot as a **RAG system**: score the retrieval step on its own, check the reply's claims against what was retrieved (faithfulness), and put both side by side in one report.
+## Commands
 
-| You write (TODO now) | Step | Section |
+| Command | What it does | Needs |
 |---|---|---|
-| [`evals/retrieval_metrics.py`](#evals-new-today) | 3 | 3. RAG evaluation metrics |
-| [`evals/faithfulness.py`](#evals-new-today) | 4 | 3. RAG evaluation metrics |
-| [`evals/report.py`](#evals-new-today) | 5 | 7. Automated LLM evaluation reporting |
-| [`tests/test_rag.py`](#tests) | 6 | 7. Automated LLM evaluation reporting |
+| `python day3.py retrieve "Can I return a gift card?"` | What the retriever finds for a question (also your setup check) | Nothing |
+| `python day3.py retrieval` | Your retrieval metrics on every golden question | Step 3 |
+| `python day3.py hallucination` | Your faithfulness check on three made-up replies | Step 4 |
+| `python day3.py report` | The full evaluation, written to `reports/` | Steps 3–4 |
+| `python -m pytest tests` | Your tests | Step 5 |
 
----
+Everything uses the **fake model** and a **fake judge**. Add **`--live`** to any `day3.py` command to use the real model (Claude Code) instead. The tests never call a model.
 
-## How it fits together
+## What you write
 
-**`python day3.py report --fake`**: the full RAG evaluation:
-
-```text
-day3.py  cmd_report()
-  ├─ evals/golden.py   load_rows()
-  └─ evals/report.py   evaluate(rows, ask, judge_llm=fake_claims_judge)
-       └─ for each row answered from a policy document (order data and refusals are skipped):
-            ├─ shopbot/bot.py   ask(question)                      the reply
-            ├─ shopbot/retrieval.py  retrieve(question)            the context the model was given
-            ├─ evals/retrieval_metrics.py  retrieval_scores(row)
-            │     ├─ doc_recall()       was the needed document retrieved?
-            │     ├─ doc_precision()    how many retrieved passages came from it?
-            │     └─ fact_recall()      are the needed facts in the retrieved text?
-            └─ evals/faithfulness.py  faithfulness(reply, context, judge_llm)
-                  ├─ split_claims(reply)                one claim per sentence
-                  └─ the judge marks each claim supported or not → score = share supported
-     write_report(results, model) → reports/rag_eval.json (for machines) + reports/rag_eval.md (for people)
-```
-
-**Why two kinds of metric:** a bad answer has two possible causes. Retrieval metrics blame the **retriever** (the right passage never reached the model, as in G-005); faithfulness blames the **generator** (the model said something its passages don't support). The report shows both per row, so you know which part to fix.
-
----
-
-## File guide
-
-### evals/: new today
-
-| File | What it does | Key functions | Called by |
-|---|---|---|---|
-| `retrieval_metrics.py` (Step 3) | Scores retrieval on its own, at two levels: documents and facts. No model. | `doc_recall(retrieved, expected)`; `doc_precision(retrieved, expected)`; `fact_recall(passages, facts)` (`None` when a row has no facts); `retrieval_scores(row)` → all three plus what was retrieved | `day3.py retrieval`; `report.py` |
-| `faithfulness.py` (Step 4) | Faithfulness, **claim by claim**: is each sentence of the reply supported by the retrieved context? A judge model decides; code checks the judge's reply has one true/false verdict per claim. | `split_claims(reply)`; `faithfulness(reply, context, llm)` → `{score, unsupported}`; `FAITHFULNESS_PROMPT`, `FAITHFULNESS_SYSTEM` | `day3.py hallucination`; `report.py` |
-| `report.py` (Step 5) | Runs both over the golden set and writes a report people can act on. | `evaluate(rows, ask, judge_llm)` → one result per row; `write_report(results, model)` → the Markdown (and writes both files) | `day3.py report` |
-| `golden.py`, `exact.py`, `semantic.py`, `judge.py` | Tuesday's evaluators, finished ([Tuesday's file guide](../day-2/README.md#evals-the-evaluators)). | | |
-
-### tests/
-
-| File | What it tests | Needs |
+| File | Step | It answers |
 |---|---|---|
-| `test_rag.py` (Step 6) | Document metrics catch the wrong document; fact recall is fooled by a shared phrase; claims are split by sentence; faithfulness is the share of supported claims, and a verdict-count mismatch is rejected; the report lists every retrieval problem (in a temporary folder). | Nothing: fixed inputs, scripted judges |
-| `test_evals.py`, `test_intents.py`, `test_shopbot.py` | Monday's and Tuesday's tests. | |
+| `evals/retrieval_metrics.py` | 3 | Did the retriever find the right text? |
+| `evals/faithfulness.py` | 4 | Did the model stick to the text it was given? |
+| `tests/test_rag.py` | 5 | Do your two measurements work? |
 
-### Optional tools
+Each file starts with a single `TODO` line. Replace it with the code from that step of the lesson.
 
-| File | What it does | Needs |
-|---|---|---|
-| `tools/promptfoo/promptfooconfig.yaml` | Promptfoo evaluation of ShopBot against the golden set; every test also checks the secret code never appears. | Node.js 22.22+, `npx promptfoo@0.126.0` |
-| `tools/promptfoo/provider.py` | Promptfoo's custom provider: sends each test's question to ShopBot's `ask()`. `SHOPBOT_FAKE=1` uses the fake model. | |
-| `tools/promptfoo/tests.py` | Builds Promptfoo's test cases from `data/golden.jsonl` (`create_tests`). | |
-| `tools/ragas_check.py` | The document metrics computed by Ragas (should match `day3.py retrieval`). | `pip install ragas` |
-| `tools/deepeval_rag.py` | DeepEval's Faithfulness and AnswerRelevancy on one golden row, judged through `call_llm`. | `pip install deepeval` |
-| `tools/deepeval_judge.py`, `tools/deepeval_golden.py` | Tuesday's DeepEval tools. | |
+## What's provided
 
-### Provided helpers
-
-| File | What it does |
+| File | What it is |
 |---|---|
-| `day3.py` | One command per checkpoint: `retrieve "<question>"` (no model), `retrieval` (no model), `hallucination` (three crafted replies), `report`. `--fake` uses `fake_llm` and `fake_claims_judge` ([`../shared/README.md`](../shared/README.md)). |
-| `shopbot/`, `data/`, `conftest.py`, `check_progress.py`, `starter_path.py` | As on Tuesday. |
+| `data/golden.jsonl`, `evals/golden.py` | Tuesday's golden set and its loader |
+| `evals/report.py` | Runs your metrics on every row; writes `reports/rag_eval.json` and `reports/rag_eval.md` |
+| `day3.py` | The commands above |
+| `tools/promptfoo/` | Optional: Promptfoo (Node.js). The fake model by default; `$env:SHOPBOT_LIVE = "1"` for the real one |
+| `tools/deepeval_rag.py`, `tools/deepeval_judge.py` | Optional: DeepEval's faithfulness and relevancy (install: [Week 10 setup](../../../00-setup/week-10.md)) |
+| `tools/ragas_check.py` | Optional: Ragas' document metrics, to compare with yours (install: [Week 10 setup](../../../00-setup/week-10.md)) |
+| `conftest.py`, `starter_path.py` | Let Python find `../shopbot/` and `../shared/` |
 
-Output: `reports/rag_eval.json` and `reports/rag_eval.md`.
+ShopBot itself is in [`../shopbot/`](../shopbot/README.md), shared by every day.
 
-The finished folder is [`../solutions/day-3/`](../solutions/day-3/).
+Stuck? The finished folder is [`../solutions/day-3/`](../solutions/day-3/).

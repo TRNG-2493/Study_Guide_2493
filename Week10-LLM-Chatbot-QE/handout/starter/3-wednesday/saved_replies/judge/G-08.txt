@@ -1,0 +1,1 @@
+{"score": 5, "pass": true, "reason": "The answer says no, matching the reference, and its claim that SAVE10 needs a subtotal of $50.00 or more follows S-07, with $40.00 below that threshold."}

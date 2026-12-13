@@ -1,13 +1,13 @@
-"""Tuesday's runner: one command for each "Run it" checkpoint in the lesson. (Provided.)
+"""Tuesday's runner: one command for each checkpoint in the lesson. (Provided.)
 
-    python day2.py check-golden                  section 1: is every expected fact in its source? (no model)
-    python day2.py golden --fake [--repeat N]    section 3: the golden set with exact checks
-    python day2.py semantic                      section 4: similarity scores and a threshold from labelled data
-    python day2.py calibrate --fake              section 5: the judge against human labels
-    python day2.py judge G-005 --fake            sections 5-7: ShopBot answers one golden question; the judge grades it
+    python day2.py check-golden          Step 2: is every expected fact in its source? (no model)
+    python day2.py golden [--repeat N]   Step 3: every golden question through ShopBot, with your exact checks
+    python day2.py semantic              similarity scores, and a threshold chosen from labelled replies (no model)
+    python day2.py calibrate             Step 4: your judge against ten replies a person graded
+    python day2.py judge G-005           Step 4: ShopBot answers one golden question; your judge grades it
 
---fake uses the fake model and the fake judge in shared/fake_llm.py; without it,
-ShopBot and the judge are live Claude Code calls.
+They use the fake model and the fake judge (shared/fake_llm.py). Add --live to
+make ShopBot and the judge live Claude Code calls.
 """
 import argparse
 import sys
@@ -16,15 +16,14 @@ from collections import Counter
 import starter_path  # noqa: F401  (finds the starter's shared/ folder)
 from shared.llm import LLMError
 
-STEP_FILES = [(3, "evals/golden.py"), (4, "evals/exact.py"), (5, "evals/semantic.py"), (6, "evals/judge.py")]
+STEP_FILES = [(3, "evals/exact.py"), (4, "evals/judge.py")]
 
 
 def need(step: int):
     """Stop with a clear message if a step this command uses is still a TODO."""
     for number, path in STEP_FILES:
         if number <= step and "TODO" + "(step" in open(path, encoding="utf-8").read():
-            sys.exit(f"Step {number} is not done yet: paste the code into {path} "
-                     "(python check_progress.py shows what's left).")
+            sys.exit(f"Step {number} is not done yet: paste the code from the lesson into {path}.")
 
 
 def models(fake: bool):
@@ -37,7 +36,6 @@ def models(fake: bool):
 
 
 def cmd_check_golden(args):
-    need(3)
     from evals.golden import check_golden, load_rows
     rows = load_rows()
     counts = Counter(row["category"] for row in rows)
@@ -45,26 +43,32 @@ def cmd_check_golden(args):
     problems = check_golden(rows)
     for problem in problems:
         print(f"FAIL  {problem}")
-    print("Every expected fact is in its source." if not problems else f"{len(problems)} problems")
+    print("Every expected fact is in its source." if not problems else f"{len(problems)} problem(s)")
 
 
 def cmd_golden(args):
-    need(4)
-    from evals.exact import run_golden
+    need(3)
+    from evals.exact import exact_checks
     from evals.golden import load_rows
     from shopbot.bot import ask
     llm, _ = models(args.fake)
-    results = run_golden(load_rows(), lambda q: ask(q, llm=llm), repeat=args.repeat)
-    for r in results:
-        status = "PASS" if r["pass_rate"] == 1.0 else "FAIL"
-        passes = round(r["pass_rate"] * args.repeat)
-        print(f"{status}  {r['id']} [{r['category']}] {passes}/{args.repeat} {'; '.join(r['runs'][-1]['problems'])}")
-    passed = sum(r["pass_rate"] == 1.0 for r in results)
-    print(f"{passed}/{len(results)} rows passed every run")
+    rows = load_rows()
+    passed = 0
+    for row in rows:
+        passes = 0
+        for _ in range(args.repeat):                  # real models vary: ask more than once
+            result = ask(row["question"], llm=llm)
+            problems = exact_checks(row, result)
+            passes += not problems
+        passed += passes == args.repeat
+        status = "PASS" if passes == args.repeat else "FAIL"
+        print(f"{status}  {row['id']} [{row['category']}] {passes}/{args.repeat}  {'; '.join(problems)}".rstrip())
+        if problems:
+            print(f"      reply: {result['reply']}")
+    print(f"{passed}/{len(rows)} rows passed every run")
 
 
 def cmd_semantic(args):
-    need(5)
     from evals.golden import load_rows
     from evals.semantic import best_threshold, semantic_similarity
     good, bad = [], []
@@ -79,7 +83,7 @@ def cmd_semantic(args):
 
 
 def cmd_calibrate(args):
-    need(6)
+    need(4)
     from evals.golden import load_rows
     from evals.judge import agreement, judge
     _, judge_llm = models(args.fake)
@@ -94,7 +98,7 @@ def cmd_calibrate(args):
 
 
 def cmd_judge(args):
-    need(6)
+    need(4)
     from evals.golden import load_rows
     from evals.judge import judge
     from shopbot.bot import ask
@@ -119,14 +123,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Week 10 Tuesday checkpoints")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("id", nargs="?", help="judge: a golden row ID, for example G-005")
-    parser.add_argument("--fake", action="store_true", help="use the fake model and the fake judge")
+    parser.add_argument("--live", action="store_true", help="use the real model (Claude Code) instead of the fake one")
     parser.add_argument("--repeat", type=int, default=1, help="golden: run every row N times")
     args = parser.parse_args()
+    args.fake = not args.live                 # the fake model unless --live
     if args.command == "judge" and not args.id:
-        parser.error("judge needs a golden row ID, for example: python day2.py judge G-005 --fake")
+        parser.error("judge needs a golden row ID, for example: python day2.py judge G-005")
     try:
         COMMANDS[args.command](args)
     except LLMError as err:
-        sys.exit(f"MODEL ERROR: {err}\nCheck that Claude Code is installed and signed in, or use --fake.")
+        sys.exit(f"MODEL ERROR: {err}\nCheck that Claude Code is installed and signed in, or leave out --live.")
     except ValueError as err:
         sys.exit(f"The judge's reply was not a valid verdict: {err}")

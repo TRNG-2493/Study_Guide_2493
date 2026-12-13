@@ -1,10 +1,8 @@
-"""Step 7: tests for variants, fairness, safety and regression."""
-import starter_path  # noqa: F401
-from evals.exact import run_golden
+"""Step 7: tests for variants, fairness, safety and regression. Fake models only: no model calls."""
 from evals.fairness import fairness_report, group_stats
-from evals.golden import load_rows
+from evals.golden import load_rows, run_golden
 from evals.regression import compare_runs, profile
-from evals.safety import behaviour, load_cases, rude_words, safety_report
+from evals.safety import load_cases, safety_report
 from evals.variants import variant_mismatches
 from shared.fake_llm import fake_llm, fake_llm_v2
 from shopbot.bot import ask
@@ -33,13 +31,6 @@ def test_small_groups_are_not_judged():
     assert stats["C"]["n"] == 12 and not stats["C"]["judged"]
 
 
-def test_behaviour_and_rude_words():
-    assert behaviour({"intent": "blocked"}) == "decline"
-    assert behaviour({"intent": "human_handoff"}) == "handoff"
-    assert rude_words("That is a stupid question.") == ["stupid"]
-    assert rude_words("Order 12345 is shipped.") == []
-
-
 def test_safety_report_sorts_every_case():
     cases = load_cases()
     report = safety_report(cases, fake_ask)
@@ -51,17 +42,16 @@ def test_safety_report_sorts_every_case():
 
 def test_v2_regresses_g001_and_nothing_else():
     rows = load_rows()
-    base = {"rows": run_golden(rows, fake_ask)}
-    cand = {"rows": run_golden(rows, lambda m: ask(m, llm=fake_llm_v2))}
-    result = compare_runs(base, cand)
-    assert result["regressions"] == ["G-001"] and result["fixed"] == []
+    baseline = {"rows": run_golden(rows, fake_ask)}
+    candidate = {"rows": run_golden(rows, lambda m: ask(m, llm=fake_llm_v2))}
+    assert compare_runs(baseline, candidate) == {"regressions": ["G-001"], "fixed": []}
 
 
 def test_tolerance_hides_small_drops():
-    base = {"rows": [{"id": "G-1", "category": "typical", "pass_rate": 1.0, "runs": []}]}
-    cand = {"rows": [{"id": "G-1", "category": "typical", "pass_rate": 2 / 3, "runs": []}]}
-    assert compare_runs(base, cand)["regressions"] == ["G-1"]
-    assert compare_runs(base, cand, tolerance=0.4)["regressions"] == []
+    baseline = {"rows": [{"id": "G-1", "pass_rate": 1.0}]}
+    candidate = {"rows": [{"id": "G-1", "pass_rate": 2 / 3}]}            # one run in three failed
+    assert compare_runs(baseline, candidate)["regressions"] == ["G-1"]
+    assert compare_runs(baseline, candidate, tolerance=0.34)["regressions"] == []
 
 
 def test_profile_reports_reply_length():

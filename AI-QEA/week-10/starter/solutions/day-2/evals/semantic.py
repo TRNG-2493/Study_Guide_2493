@@ -1,4 +1,4 @@
-"""Step 5: semantic assertions. Compare meaning with embeddings, and pick the threshold from data."""
+"""Provided: semantic checks. Compare meaning with embeddings, and pick the threshold from data."""
 import hashlib
 import math
 import re

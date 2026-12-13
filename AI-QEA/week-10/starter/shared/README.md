@@ -5,7 +5,7 @@ Provided and finished: **you never edit these files.** Every day folder (`day-1`
 | File | Purpose in one line |
 |---|---|
 | [`llm.py`](#llmpy-the-model-call) | Sends a prompt to the model and returns its text: Claude Code by default, Gemini with `LLM_PROVIDER=gemini` |
-| [`fake_llm.py`](#fake_llmpy-the-fake-models) | Pretend models for `--fake` runs and tests: ShopBot's fake, two fake judges, and a "new version" |
+| [`fake_llm.py`](#fake_llmpy-the-fake-models) | Pretend models, used unless you add `--live`: ShopBot's fake, two fake judges, and a "new version" |
 | `__init__.py` | Empty: makes `shared` a Python package, so you can write `from shared.llm import call_llm` |
 
 ---
@@ -20,7 +20,7 @@ shopbot/bot.py  ask(message, history, llm=...)
   └─ llm=None                                       → from shared.llm import call_llm   (the real model)
 
 day2.py, day3.py  (the runners)
-  ├─ --fake  → ShopBot: fake_llm         judge: fake_judge (Tuesday) or fake_claims_judge (Wednesday)
+  ├─ default → ShopBot: fake_llm         judge: fake_judge (Tuesday) or fake_claims_judge (Wednesday)
   └─ live    → ShopBot: call_llm         judge: call_llm
 
 conftest.py  ask fixture
@@ -44,7 +44,7 @@ The same file as Week 9 ([full explanation](../../../week-09/starter/shared/READ
 
 | Exception | Meaning | Who handles it |
 |---|---|---|
-| `LLMError` | The call itself failed (not installed, not signed in, timeout, rate limit). | The `dayN.py` runners print "MODEL ERROR" and a hint to use `--fake`. |
+| `LLMError` | The call itself failed (not installed, not signed in, timeout, rate limit). | The `dayN.py` runners print "MODEL ERROR" and a hint to leave out `--live`. |
 
 ---
 
@@ -54,10 +54,9 @@ Each fake has the **same signature as `call_llm()`**, so it can be passed anywhe
 
 | Function | What it does | Used by, and when |
 |---|---|---|
-| `fake_llm(prompt, system=None, temperature=0.0)` | **ShopBot's fake model.** Reads the customer message out of the prompt, picks an intent from `KEYWORDS` (checked in order: human handoff, discount code, order status, shipping, return policy; anything else is `out_of_scope`), and replies by repeating the policy passages or order data it was given. Returns ShopBot's JSON contract. | Every `--fake` run, the `ask` test fixture, Monday on. |
-| `fake_llm_v2(...)` | A simulated **new model version** that answers from the top passage only. | Week 11 (regression testing). |
-| `fake_judge(prompt, system=None, temperature=0.0)` | **Not a real judge.** Passes a reply that shares half the reference answer's words. It can't tell "30 days" from "90 days": that's the lesson. | Tuesday: `day2.py judge`, `calibrate --fake`. |
-| `fake_claims_judge(prompt, system=None, temperature=0.0)` | **Not a real judge.** Marks a claim "supported" if most of its words appear in the retrieved context. Fooled by one changed number. | Wednesday: `day3.py hallucination --fake`, `report --fake`. |
+| `fake_llm(prompt, system=None, temperature=0.0)` | **ShopBot's fake model.** Reads the customer message out of the prompt, picks an intent from `KEYWORDS` (checked in order: human handoff, discount code, order status, shipping, return policy; anything else is `out_of_scope`), and replies by repeating the policy passages or order data it was given. Returns ShopBot's JSON contract. | Every run without `--live`, the `ask` test fixture, Monday on. |
+| `fake_judge(prompt, system=None, temperature=0.0)` | **Not a real judge.** Passes a reply that shares half the reference answer's words. It can't tell "30 days" from "90 days": that's the lesson. | Tuesday: `day2.py judge`, `calibrate`. |
+| `fake_claims_judge(prompt, system=None, temperature=0.0)` | **Not a real judge.** Marks a claim "supported" if most of its words appear in the retrieved context. Fooled by one changed number. | Wednesday: `day3.py hallucination`, `report`. |
 | `KEYWORDS` | The fake's keyword list per intent. | `fake_llm()`. |
 
 **Why the fakes matter for testing:** with `fake_llm`, ShopBot's answers are the same every run. A failing test then means *your code* changed, not the model's mood. The real model is for measuring quality; the fake is for checking code.

@@ -7,8 +7,8 @@ live with no API key in the code.
 
 Two ways to run every example:
 
-    python run_agent.py --fake     # scripted fake model: offline, instant, same output every time
-    python run_agent.py            # live: each call runs `claude -p` (needs Claude Code signed in)
+    the fake model (shared/fake_llm.py): the default; offline, instant, same output every time
+    the live model (--live): each call runs `claude -p` (needs Claude Code signed in)
 
 Settings (environment variables, all optional):
 
@@ -82,7 +82,7 @@ def _claude_code(prompt: str, system: str | None) -> str:
     exe = shutil.which(os.getenv("CLAUDE_BIN", "claude"))
     if exe is None:
         raise LLMError("Claude Code (the `claude` command) was not found on PATH. "
-                       "Install it and sign in, or run the example with --fake.")
+                       "Install it and sign in, or use the fake model instead.")
 
     command = [exe, "-p", "--output-format", "json",
                "--tools", "",                  # a plain model call: Claude cannot read or edit files
@@ -194,7 +194,7 @@ def embed(text: str) -> list[float]:
     """Return an embedding vector for `text` (Week 10: semantic assertions).
 
     Claude Code does not offer embeddings. Pass `embed_fn=bag_of_words_embed`
-    (examples/week-10/shopbot/evaluators.py) to try the idea offline, or wire
+    (evals/semantic.py in the Week 10 starter, Tuesday on) to try the idea offline, or wire
     this to an embeddings endpoint or a local model such as sentence-transformers.
     """
     raise NotImplementedError("Claude Code has no embeddings: use bag_of_words_embed "

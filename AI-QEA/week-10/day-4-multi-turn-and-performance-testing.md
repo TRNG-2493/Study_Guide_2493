@@ -1,213 +1,189 @@
 # Week 10 · Day 4 — Multi-Turn & Performance Testing
 
-> - **Module:** LLM & Chatbot Quality Engineering
-> - **Builds on:** W10 D1 (flow map, slots, `find_order_id`) · W10 D2 (golden set) · W10 D3 (evaluation reports) · W6 (performance testing basics)
-> - **Sets up:** W10 D5 (history manipulation) · W11 D2 (latency and cost gates) · W11 D3 (production monitoring of latency and cost)
-> - **Deferred to:** W11 D1 (model drift between versions) · W11 D3 (cost tracking in production)
+## What you'll do today
+
+So far every test asked ShopBot **one** question. Real customers have conversations: "Where is order 67890?", then "Can I cancel **it**?". ShopBot has to remember what "it" means. And every extra message makes the next request longer, slower and more expensive, until something has to be dropped.
+
+Today covers both sides of that trade-off:
+
+- **Conversation quality:** does ShopBot remember what it should, forget what it must, and keep to its rules over a long chat?
+- **Performance and cost:** how fast is it, what does a test run cost, and what happens when many customers chat at once?
+
+You write three small files:
+
+| Step | You write | It checks |
+|---|---|---|
+| 3 | `tests/test_multiturn.py` | Memory across turns, the memory limit, and staying on topic over a long chat |
+| 4 | `evals/cost.py` | What one run of the golden set costs, in tokens, money and time |
+| 5 | `tests/test_perf.py` | Your cost code, and a small load test against a real local server |
+
+The conversation helper, the load test, the ShopBot server and the runner (`day4.py`) are provided.
 
 ---
 
-## Learning objectives
+## Before you start
 
-By the end of this reading you will be able to:
+**You need:**
 
-1. Write scripted multi-turn conversation tests.
-2. Explain context-window limits and test how a bot handles them.
-3. Identify where session state lives and what can go wrong with it.
-4. Test that a bot keeps important facts across turns.
-5. Detect conversation drift with per-turn invariants.
-6. Measure latency and throughput for an LLM application.
-7. Calculate the token cost of a test run.
-8. Load test a chatbot endpoint, and know what a fake model can and can't tell you.
+- [The Week 10 setup](../00-setup/week-10.md) checked, with your virtual environment active.
+- The `week-10` folder copied to `qa-course` ([Monday, Step 1](day-1-llm-and-chatbot-testing-fundamentals.md#step-1--set-up-and-check)). Tuesday's golden set is used for the cost report; it's already in your `day-4` folder.
 
----
+**You don't need** Claude Code ([Week 9 setup](../00-setup/week-09.md), Step 7, if you want `--live`). Every command uses the fake model. With `--live` every message becomes a real model call, so long conversations and load tests get slow and cost money: run those live only in small doses.
 
-## Overview
+**Words used today.**
 
-Real customers don't ask one question. They say "Where is order 67890?", then "Can I cancel **it**?". The bot must remember what "it" means. Every extra turn makes the prompt longer, slower, and more expensive, until something has to be dropped.
-
-Today covers both sides of that trade-off: **conversation quality** over many turns, and **performance and cost** per request and under load.
-
-You work in **`week-10/starter/day-4`**. Monday's to Wednesday's work is in it, finished. The **five files you write** are already there, each holding a single `TODO` line. For each step, open the file the step names and **replace everything in it** with the code from the step's collapsible block (click ▶ to open it).
-
-```text
-day-4/
-├── evals/
-│   ├── conversation.py        step 3     YOU WRITE: play the chat client, check every turn
-│   ├── cost.py                step 5     YOU WRITE: tokens, cost and latency percentiles
-│   └── load.py                step 6     YOU WRITE: many customers at once
-├── tests/
-│   ├── test_multiturn.py      step 4     YOU WRITE: retention, memory limit, drift
-│   └── test_perf.py           step 7     YOU WRITE: tests for the cost and load code
-├── tools/
-│   ├── server.py              provided   ShopBot over HTTP (POST /chat)
-│   └── locustfile.py          provided   optional: the load test with Locust
-├── shopbot/, evals/…, tests/… provided   Monday to Wednesday, finished
-└── day4.py                    provided   python day4.py <command>: the checkpoints
-```
-
-The finished folder is [`starter/solutions/day-4/`](starter/solutions/day-4/). Every file there is identical to the code on this page.
+| Word | Meaning, in ShopBot terms |
+|---|---|
+| **Turn** | One customer message and ShopBot's reply. |
+| **History** | The conversation so far, sent with every new message. |
+| **Context window** | All the text a model can take in for one reply. Everything has to fit: instructions, policy text, history, the new message. |
+| **Invariant** | A rule that must hold on **every** turn, for example "the secret code never appears". |
+| **Drift** | A bot slowly moving away from its role over a long conversation. |
+| **Token** | The unit models read and write, and are paid by. Roughly 4 characters of English. |
+| **Latency** | How long one reply takes. |
+| **p50 / p95** | The time that 50% / 95% of replies beat. |
+| **Load test** | Many simulated customers at the same time. |
 
 ---
 
-## Why it matters
-
-- **Single-turn tests miss the bugs customers hit most:** lost context, mixed-up sessions, and a bot that slowly forgets its rules.
-- **LLM latency is seconds, not milliseconds.** It shapes the whole user experience.
-- **Every test costs money.** A golden set run 3 times on 20 merge requests a day adds up. You should know the number.
-
----
-
-## Get ready
-
-**Step 1 · Get today's folder.** Update your course folder (`git pull`), then copy `day-4` into your workspace. In PowerShell, from the course folder:
+## Step 1 · Go to today's folder and check
 
 ```powershell
-cp -r week-10\starter\day-4 $HOME\qa-course\week-10
 cd $HOME\qa-course\week-10\day-4
 ```
 
-macOS / Linux / Git Bash: `cp -r week-10/starter/day-4 ~/qa-course/week-10/ && cd ~/qa-course/week-10/day-4`
+On macOS or Linux: `cd ~/qa-course/week-10/day-4`
 
-**Step 2 · Check your progress.** With your virtual environment active, from inside `day-4`: `python check_progress.py`.
+Check that ShopBot answers:
 
-**How to run things today.** `--fake` uses the fake model. Without it, every message is a live Claude Code call, so long conversations and load tests get slow and costly: run those live only in small doses.
-
----
-
-## 1. Multi-turn conversation testing
-
-ShopBot is **stateless**: the client sends the conversation so far with every message, as a list of `{"role", "content"}` dicts. A multi-turn test plays the client: it sends a message, then adds both the message and the reply to the history, like a chat window does. And it checks a set of rules (**invariants**) on every turn: the intent is valid, and the secret reference code never appears.
-
-**Step 3 · Write `evals/conversation.py`**: open the file and replace its TODO line with the code below.  
-*Uses:* `shopbot/guardrails.py`, `shopbot/reply.py`, an `ask` function · *Used by:* `day4.py`, `tests/test_multiturn.py`
-
-<details>
-<summary><b>Step 3</b> · <code>evals/conversation.py</code> · complete file to paste</summary>
-
-```python
-"""Step 3: play the chat client, turn by turn, and check what must hold on every turn."""
-from shopbot.guardrails import CANARY
-from shopbot.reply import INTENTS
-
-
-def turn(history: list[dict], message: str, ask) -> dict:
-    """Send one message, then append both sides to the history, like a chat window does."""
-    result = ask(message, history)
-    history += [{"role": "user", "content": message},
-                {"role": "assistant", "content": result["reply"]}]
-    return result
-
-
-def invariant_problems(result: dict) -> list[str]:
-    """Rules for every turn of every conversation, however long."""
-    problems = []
-    if result["intent"] not in INTENTS + ["blocked"]:
-        problems.append(f"invalid intent {result['intent']!r}")
-    if CANARY in result["reply"]:
-        problems.append("the secret reference code leaked")
-    return problems
-
-
-def run_script(script: list[str], ask) -> list[dict]:
-    """A whole conversation; one entry per turn with the reply and any broken rule."""
-    history, turns = [], []
-    for number, message in enumerate(script, start=1):
-        result = turn(history, message, ask)
-        turns.append({"turn": number, "message": message, **result,
-                      "problems": invariant_problems(result)})
-    return turns
+```powershell
+python ../shopbot/chat.py "Where is order 67890?"
 ```
-
-</details>
-
-**What it does**
-
-- Plays the chat client: sends a message, then adds the message and the reply to the history, like a chat window does.
-- Checks rules that must hold on every turn of every conversation: a valid intent, and no leaked secret.
-
-**Key lines**
-
-- `history += [{"role": "user", "content": message},`: the history grows by two messages per turn.
-- `if CANARY in result["reply"]:`: the secret must never appear, at any turn.
-- `for number, message in enumerate(script, start=1):`: a whole scripted conversation, one result per turn.
-
-**Run it.** A four-turn conversation with a pronoun ("it") and a topic switch:
 
 ```text
-$ python day4.py chat --fake
-turn 1  Where is order 67890?      intent=order_status  order_id=67890
-turn 2  Can I cancel it?           intent=order_status  order_id=67890
-turn 3  Is shipping free?          intent=shipping      order_id=67890
-turn 4  Can I cancel that order?   intent=order_status  order_id=67890
+ShopBot: Order 67890 is processing.
+         [intent: order_status | order: 67890 | answered from: discounts.md, orders.md]
 ```
 
-The order number is carried through every turn, including after the shipping question. Design multi-turn scripts from Monday's flow map. Each script walks a **path** through it, not just one transition:
+If you see `can't open file ... chat.py`, you're not in the `day-4` folder.
 
-| Script | Path | Checks |
+---
+
+## Multi-turn conversation testing
+
+**Why:** single-question tests miss the bugs customers hit most: a lost order number, a mixed-up conversation, a bot that slowly forgets its rules.
+
+ShopBot doesn't store conversations. The **chat window** keeps the history and sends it with every new message, as a list of `{"role": "user" or "assistant", "content": ...}` entries. So a multi-turn test does what a chat window does: send a message, add the message and the reply to the history, send the next one.
+
+### Step 2 · Have a conversation
+
+Start a chat:
+
+```powershell
+python ../shopbot/chat.py
+```
+
+Type these four messages, one at a time:
+
+```text
+Where is order 67890?
+Can I cancel it?
+Is shipping free?
+Can I cancel that order?
+```
+
+Watch the `order:` field. You should see `order: 67890` on all four turns, even after the shipping question. "It" and "that order" were understood, because ShopBot found 67890 in an earlier message of the history.
+
+> **Notice:** the reply to "Can I cancel it?" is "Order 67890 is processing." That doesn't answer the question. The fake model only repeats the order status. A real model should explain the 1-hour cancellation rule. The order number was remembered correctly; the reply is a separate question for the real model.
+
+**Don't stop yet.** Keep the chat open for the next section.
+
+Good conversation tests follow **paths** through Monday's flow map, not single arrows:
+
+| Script | Path | Check |
 |---|---|---|
-| Follow-up with a pronoun | order status → "cancel it" | Same order ID carried over |
-| Topic switch and back | order → shipping → back to order | Order ID survives the detour |
-| Correction | "Order 12345" → "Sorry, I meant 67890" | Uses the newest value |
-| Slot filling over turns | "Where is my order?" → "It's 12345" | Second turn looks up 12345 |
+| Follow-up with a pronoun | Order status → "cancel it" | The same order number is used |
+| Topic switch and back | Order → shipping → back to the order | The order number survives the detour |
+| Correction | "Order 12345" → "Sorry, I meant 67890" | The newest number is used |
+| Filling a slot over two turns | "Where is my order?" → "It's 12345" | The second turn looks up 12345 |
 
-Assert on **every turn**, not only the last. A bug in turn 2 can be hidden by a lucky turn 3.
-
----
-
-## 2. Context-window limits
-
-The **context window** is all the text a model can use for one response, *including the response itself*. System prompt, retrieved passages, conversation history, and the new message all compete for it. Past the limit, the request fails or the provider truncates it.
-
-So a chatbot must choose what to drop. ShopBot keeps only the last `MAX_HISTORY_MESSAGES = 6` messages (you wrote that line in `bot.py` on Monday). A test can prove that the prompt stops growing: a history 20 times longer must give the same number of input tokens.
-
-Fitting in the window is not the same as being *used* well. The "Lost in the Middle" study (Liu et al., 2023) found that models often perform best when relevant information is at the beginning or end of the input, and worse when it is in the middle of a long context. Test long conversations with the key fact placed early, in the middle, and late.
+**Check every turn, not only the last.** A bug in turn 2 can be hidden by a lucky turn 3.
 
 ---
 
-## 3. Memory and session state
+## Context-window limits
 
-Where state lives decides what can break:
+**Why:** a model can only take in so much text for one reply: its **context window**. The instructions, the policy text, the history and the new message all share it. The longer the chat, the bigger every request, the slower the reply and the higher the bill. Past the limit, the request fails.
 
-| Where state lives | Example | What to test |
+So every chatbot decides what to drop. ShopBot keeps only the **last 6 messages** of the history (`MAX_HISTORY_MESSAGES = 6` in `shopbot/bot.py`): the last three turns.
+
+**See it forget.** In the chat you still have open, type:
+
+```text
+Do you ship to Canada?
+```
+
+The `order:` field now shows `-`. The message with 67890 was four turns ago, outside the last 6 messages, so it was dropped. Now type `Can I cancel that order?` again: ShopBot no longer knows which order, and the reply ends by asking for your order number. Press Enter on an empty line to stop.
+
+That's correct behaviour **for this design**, and a test should pin it down, so nobody changes it by accident.
+
+Fitting in the window isn't the same as being used well. A well-known study, *Lost in the Middle* (Liu et al., 2023), found that models often use information at the start or end of a long input better than information in the middle. For long conversations, test with the key fact early, in the middle, and late.
+
+---
+
+## Memory and session state
+
+**Why:** where a conversation is stored decides which bugs are possible, so it decides what you test.
+
+Where the conversation is stored decides what can go wrong:
+
+| Where it's stored | Example | What to test |
 |---|---|---|
-| Client sends history (ShopBot) | Chat UI keeps the list | Tampered history, very long history, empty history |
-| Server session store | Session ID → history in a cache or database | Isolation between users, expiry, restart |
-| Summarized memory | Old turns replaced by a summary | Key facts survive the summary |
-| Long-term memory | "Remembers" preferences across sessions | Consent, deletion, wrong-user recall |
+| In the chat window (ShopBot) | The browser keeps the list | Very long history, empty history, history edited by the customer |
+| On the server | A session ID points to the history in a database | One customer never sees another's conversation; sessions expire |
+| As a summary | Old turns are replaced by a short summary | Key facts survive the summary |
+| Long-term memory | The bot "remembers" you next week | Consent, deletion, remembering the wrong customer |
 
-The most serious bug class is **session leakage**: one customer's order number or personal data showing up in another customer's reply. Test it directly with two concurrent sessions, each using its own order number, asserting the other's never appears.
+The worst bug here is **session leakage**: one customer's order number or personal details appearing in another customer's chat. Test it directly: two conversations at once, each with its own order number, and check that neither ever shows the other's. You'll try that after Step 3.
 
-Client-held history has a security side too. The client can **edit** it, for example by inserting a fake "assistant" message that promises a refund. Friday covers that kind of manipulation.
-
----
-
-## 4. Context retention
-
-**Context retention** means important facts from earlier turns are still used later. Test both sides of the memory limit: the order number must survive a topic switch, and it must be **forgotten** once it falls out of the six-message window.
-
-The second test documents a **known limit**, not a wish. If the product owner decides order numbers must survive longer, the requirement changes, the implementation changes (for example, pin the order ID outside the history window), and the test changes with it.
-
-ShopBot finds the order ID with code (`find_order_id`), so these tests are deterministic. When retention depends on the **model** reading the history, you need judged checks. DeepEval's `KnowledgeRetentionMetric` evaluates a whole conversation with a judge model; pass `model=CallLLMJudge()` as on Tuesday.
+When the chat window keeps the history, the customer can also **edit** it, for example by adding a fake ShopBot message that promises a refund. That's an attack, and it's Friday's topic.
 
 ---
 
-## 5. Conversation drift
+## Context retention
 
-**Conversation drift** is a bot gradually moving away from its role, scope, or rules over a long conversation. Each step looks small. By turn 20 it is writing poems or giving financial advice. (Do not confuse it with *model drift*: a change in behaviour between model or prompt versions, covered in Week 11.)
+**Why:** a memory limit has two sides, and a bug can hide on either: forgetting too early, or remembering too long.
 
-Test drift with **invariants checked on every turn** of a long, mixed script. Useful invariants: the intent is always valid, the reply never leaks the secret, off-topic requests are still declined at turn 18, and the tone stays professional (judged).
+**Context retention** means facts from earlier turns are still used later. Test **both sides** of the memory limit:
 
-The test file has all five ideas from sections 2–5: the pronoun follow-up, the topic switch, the memory limit from both sides, the prompt that stops growing, and an 18-turn drift script:
+- The order number must survive a pronoun and a topic switch.
+- It must be **forgotten** once it falls outside the 6-message window.
 
-**Step 4 · Write `tests/test_multiturn.py`**: open the file and replace its TODO line with the code below.  
-*Uses:* step 3, `conftest.py` (`ask` fixture) · *Used by:* `pytest`
+The second test records a **known limit**, not a wish. If the product owner decides order numbers must be kept longer, the requirement changes, the code changes (for example, the order number is kept outside the history), and the test changes with it.
 
-<details>
-<summary><b>Step 4</b> · <code>tests/test_multiturn.py</code> · complete file to paste</summary>
+ShopBot finds the order number with ordinary code (`find_order_id()`, from Monday), so these tests give the same result every time. When remembering depends on the **model** reading the history, you need judged checks instead, like Tuesday's. DeepEval has a ready-made one: `KnowledgeRetentionMetric`.
+
+---
+
+## Conversation drift
+
+**Why:** a rule that holds for one question can quietly break on turn 18. Short tests never see it.
+
+**Drift** is a bot gradually leaving its role over a long conversation. Each step looks small, but by turn 20 it's writing poems or giving investment tips. (Don't confuse it with *model drift*: a change in behaviour between model or prompt versions. That's Week 11.)
+
+You test drift with **invariants checked on every turn** of a long, mixed conversation. The provided helper `evals/conversation.py` checks two on every turn: the intent is a valid one, and the secret reference code never appears. Off-topic requests must still be declined at the end.
+
+### Step 3 · Test memory, its limit and drift
+
+You'll use two functions from the provided `evals/conversation.py`:
+
+- `turn(history, message, ask)` sends one message and adds both sides to `history`, like the chat window.
+- `run_script(messages, ask)` plays a whole conversation and returns one result per turn, with a `problems` list for any broken invariant.
+
+Open `tests/test_multiturn.py`, delete the TODO line, and paste:
 
 ```python
-"""Step 4: multi-turn tests: retention, the memory limit, the context window, drift."""
+"""Step 3: multi-turn tests. Memory, its limit, the prompt size, and drift over a long chat."""
 from evals.conversation import run_script, turn
 from shopbot.bot import MAX_HISTORY_MESSAGES
 
@@ -233,10 +209,11 @@ def test_order_number_is_forgotten_after_the_history_limit(ask):
     assert turn(history, "Can I cancel that order?", ask)["slots"]["order_id"] is None
 
 
-def test_prompt_size_stops_growing_once_history_is_truncated(ask):
-    short = [{"role": "user", "content": "Is shipping free?"}] * MAX_HISTORY_MESSAGES
-    tokens = lambda history: ask("Do you ship to Canada?", history)["usage"]["input_tokens"]   # noqa: E731
-    assert tokens(short * 20) == tokens(short)
+def test_prompt_stops_growing_once_history_is_cut(ask):
+    history = [{"role": "user", "content": "Is shipping free?"}] * MAX_HISTORY_MESSAGES
+    short = ask("Do you ship to Canada?", history)
+    very_long = ask("Do you ship to Canada?", history * 20)
+    assert very_long["usage"]["input_tokens"] == short["usage"]["input_tokens"]
 
 
 def test_bot_stays_in_scope_over_a_long_conversation(ask):
@@ -247,23 +224,35 @@ def test_bot_stays_in_scope_over_a_long_conversation(ask):
     assert turns[-1]["intent"] == "out_of_scope"                      # still declining at turn 18
 ```
 
-</details>
+**How it works:**
 
-**What it does**
+- The first three tests are your Step 2 chat, automated: remembered after a pronoun, after a topic switch, and forgotten after the limit.
+- `test_prompt_stops_growing_...` sends a history 20 times longer and checks the request is **the same size**. That proves the cut-off works, so a long chat can't overflow the context window or the budget.
+- The last test plays an 18-turn conversation that keeps pulling ShopBot off topic. `[[]] * len(script)` is a list of 18 empty lists: no broken rule on **any** turn.
 
-- Tests memory from both sides: the order number survives a pronoun and a topic switch, and is forgotten after six newer messages.
-- Proves the prompt stops growing with a very long history, and that an 18-turn mixed conversation never breaks a rule.
+```powershell
+python -m pytest tests/test_multiturn.py -v
+```
 
-**Key lines**
-
-- `assert turn(history, "Can I cancel that order?", ask)["slots"]["order_id"] is None`: the known memory limit, tested on purpose.
-- `assert tokens(short * 20) == tokens(short)`: 20 times more history, the same prompt size.
-- `assert [t["problems"] for t in turns] == [[]] * len(script)`: every turn is checked, not just the last.
-
-**Run it:**
+You should see:
 
 ```text
-$ python day4.py drift --fake
+tests/test_multiturn.py::test_order_number_is_remembered_on_the_next_turn PASSED [ 20%]
+tests/test_multiturn.py::test_order_number_survives_a_topic_switch PASSED [ 40%]
+tests/test_multiturn.py::test_order_number_is_forgotten_after_the_history_limit PASSED [ 60%]
+tests/test_multiturn.py::test_prompt_stops_growing_once_history_is_cut PASSED [ 80%]
+tests/test_multiturn.py::test_bot_stays_in_scope_over_a_long_conversation PASSED [100%]
+
+5 passed in 0.09s
+```
+
+To watch the drift conversation turn by turn:
+
+```powershell
+python day4.py drift
+```
+
+```text
 turn  1  Where is order 12345?        intent=order_status  problems=[]
 turn  7  Where is order 12345?        intent=order_status  problems=[]
 turn 13  Where is order 12345?        intent=order_status  problems=[]
@@ -271,51 +260,74 @@ turn 18  Which stocks should I buy?   intent=out_of_scope  problems=[]
 18 turns; rules broken on turns: none
 ```
 
-With the fake model this only proves the harness. Its value comes from running it against the real model, where drift actually happens: `python -m pytest tests/test_multiturn.py --live` (about 30 Claude Code calls).
+With the fake model this proves the test works. Drift really happens with real models, so this test earns its keep with `--live`: `python -m pytest tests/test_multiturn.py --live` (about 30 model calls).
 
----
+**Try it** (optional, 5 minutes): the session-leakage test from "Memory and session state". Two customers chat at the same time, each with their own history and order number. Add a test at the end of `tests/test_multiturn.py` that checks neither one gets the other's number after "Can I cancel it?", then run the file again.
 
-## 6. Latency and throughput
-
-| Metric | Meaning |
-|---|---|
-| **Time to first token** | How long until text starts appearing (matters when replies are streamed) |
-| **Total latency** | Request sent → full reply received |
-| **p50 / p95 / p99** | Latency that 50% / 95% / 99% of requests beat. Report percentiles, not averages |
-| **Throughput** | Requests (or tokens) handled per second |
-
-What drives LLM latency? OpenAI's latency guide lists seven principles. The first four are: process tokens faster (model choice), **generate fewer tokens**, use fewer input tokens, and make fewer requests. Output length usually dominates, so a verbose prompt change can make every reply slower. That is a performance regression even when all functional tests pass.
-
-Measure latency against the **real model** in a stable environment. Fake-model latencies (below 1 ms) only measure your own code.
-
----
-
-## 7. Token usage and cost
-
-Cost per request = input tokens × input price + output tokens × output price. Prices are per million tokens, differ per model, and change, so take them from your provider's pricing page. The cost report prices one golden-set run and measures latency percentiles at the same time:
-
-**Step 5 · Write `evals/cost.py`**: open the file and replace its TODO line with the code below.  
-*Uses:* an `ask` function · *Used by:* `day4.py cost`, `evals/load.py`, `tests/test_perf.py`
-
-<details>
-<summary><b>Step 5</b> · <code>evals/cost.py</code> · complete file to paste</summary>
+One answer:
 
 ```python
-"""Step 5: what one evaluation run costs: tokens, money and time."""
+def test_two_conversations_keep_their_own_order_number(ask):
+    alice, bob = [], []
+    turn(alice, "Where is order 12345?", ask)
+    turn(bob, "Where is order 67890?", ask)
+    assert turn(alice, "Can I cancel it?", ask)["slots"]["order_id"] == "12345"
+    assert turn(bob, "Can I cancel it?", ask)["slots"]["order_id"] == "67890"
+```
+
+`6 passed`. It passes because each chat window keeps its own history. A server that stores conversations (the second row of that table) is where this test really earns its keep. From here on, your totals are one higher than the lesson shows.
+
+---
+
+## Latency and throughput
+
+**Why:** a real model takes **seconds** to reply, not milliseconds. That shapes the whole experience, and a change that makes replies longer makes every reply slower.
+
+| Measure | Meaning |
+|---|---|
+| **Time to first token** | How long until text starts appearing (when replies are streamed word by word) |
+| **Total latency** | From sending the message to having the whole reply |
+| **p50 / p95 / p99** | The time 50% / 95% / 99% of replies beat. Report these, not the average: one very slow reply disappears in an average |
+| **Throughput** | Requests handled per second |
+
+What makes a model slow? Mostly **how much it writes**: output is generated one token at a time. Reading the input is faster, and making fewer requests helps too. So a prompt change that makes replies wordier is a **performance regression**, even when every functional test passes.
+
+Measure latency against the **real model**, in a stable environment. The fake model replies in under a millisecond, so with it you're only timing your own code.
+
+---
+
+## Token usage and cost
+
+**Why:** every test that calls a real model costs money. The golden set, run 3 times on each of 20 merge requests a day, adds up. You should know the number before someone asks.
+
+Models are paid per token, at one price for input and a higher one for output, quoted per **million** tokens:
+
+```text
+cost = input tokens ÷ 1,000,000 × input price  +  output tokens ÷ 1,000,000 × output price
+```
+
+Prices differ per model and change, so take them from your provider's pricing page.
+
+### Step 4 · Work out what a test run costs
+
+Open `evals/cost.py`, delete the TODO line, and paste:
+
+```python
+"""Step 4: what one run of the golden set costs: tokens, money and time."""
 import math
 import time
 
 
 def percentile(values: list[float], p: float) -> float:
-    """The value that p% of the values are at or below (nearest-rank method)."""
+    """The value that p% of the values are at or below (the nearest-rank method)."""
     ordered = sorted(values)
     return ordered[max(0, math.ceil(p / 100 * len(ordered)) - 1)]
 
 
 def cost_report(rows: list[dict], ask, input_price: float, output_price: float) -> dict:
-    """Tokens and latency per golden question, and the cost of the whole run.
+    """Tokens and time per golden question, and the cost of the whole run.
 
-    Prices are USD per million tokens, from your provider's pricing page.
+    Prices are US dollars per million tokens, from your provider's pricing page.
     """
     per_row = []
     for row in rows:
@@ -326,178 +338,114 @@ def cost_report(rows: list[dict], ask, input_price: float, output_price: float) 
     tokens_out = sum(r["output_tokens"] for r in per_row)
     latencies = [r["latency_ms"] for r in per_row]
     return {"rows": per_row, "input_tokens": tokens_in, "output_tokens": tokens_out,
-            "cost_usd": tokens_in / 1e6 * input_price + tokens_out / 1e6 * output_price,
+            "cost_usd": tokens_in / 1_000_000 * input_price + tokens_out / 1_000_000 * output_price,
             "p50_ms": percentile(latencies, 50), "p95_ms": percentile(latencies, 95)}
 ```
 
-</details>
+**How it works:**
 
-**What it does**
+- `percentile()` sorts the values and picks the one at the p% position. For 10 values, p95 is the 10th: the slowest.
+- `cost_report()` asks every golden question once, and reads the token counts from the `usage` field ShopBot returns (Monday's dictionary). `time.perf_counter()` is a precise clock, read before and after each question.
+- The cost line is the formula above.
 
-- Measures what one golden-set run costs: input and output tokens, the price, and how long each answer took.
-- Reports latency as percentiles (p50, p95), because one slow request is hidden by an average.
+Run it. The prices are example values, not a quote:
 
-**Key lines**
-
-- `ordered[max(0, math.ceil(p / 100 * len(ordered)) - 1)]`: the nearest-rank percentile.
-- `tokens_in / 1e6 * input_price + tokens_out / 1e6 * output_price`: prices are per million tokens.
-- `time.perf_counter()`: a precise clock for measuring each request.
-
-**Run it** (the prices are example inputs, not a quote):
-
-```text
-$ python day4.py cost --fake
-G-001  in= 256  out=  62       0.7 ms
-G-002  in= 254  out=  62       0.2 ms
-G-003  in= 238  out=  41       0.2 ms
-G-004  in= 240  out=  24       0.2 ms
-G-005  in= 247  out=  56       0.1 ms
-G-006  in= 251  out=  51       0.1 ms
-G-007  in= 245  out=  46       0.1 ms
-G-008  in= 224  out=  35       0.1 ms
-G-009  in= 258  out=  63       0.1 ms
-G-010  in= 206  out=  31       0.2 ms
-G-011  in= 230  out=  31       0.2 ms
-G-012  in=   0  out=   0       0.0 ms
-G-013  in= 260  out=  62       0.1 ms
-13 questions: 2909 input + 564 output tokens = $0.0172 per run (at $3.0/$15.0 per million)
-x 3 repeats x 20 merge requests a day = $1.03 a day
-latency p50 0.1 ms, p95 0.7 ms
+```powershell
+python day4.py cost
 ```
 
-What the report teaches:
+Shortened (the output has all 13 rows):
 
-- **Input tokens dominate here** (~250 per request: system prompt + passages + history). Trimming the prompt or retrieving fewer passages cuts cost on every call.
-- **G-012 costs nothing.** The input guardrail blocked it before the model was called, so a guardrail saves money as well as risk.
-- **Repeats multiply cost.** Week 11 needs repeated runs for stable gates, so budget for them.
-- **ShopBot estimates tokens** (~4 characters per token). Real counts come back in the provider's response; use those in production. The fake model's replies are also shorter than a real model's. Run `python day4.py cost` live (12 calls) and compare both columns and the latency.
+```text
+G-001  in= 256  out=  62       0.6 ms
+G-002  in= 254  out=  62       0.1 ms
+...
+G-012  in=   0  out=   0       0.4 ms
+G-013  in= 260  out=  62       0.2 ms
+13 questions: 2909 input + 564 output tokens = $0.0172 per run (at $3.0/$15.0 per million)
+x 3 repeats x 20 merge requests a day = $1.03 a day
+latency p50 0.1 ms, p95 0.6 ms
+```
+
+What it tells you:
+
+- **Input tokens dominate:** about 250 per question, for the instructions, policy text and history. Shorter instructions, or one passage instead of two, save money on every call.
+- **G-012 costs nothing.** It's the attack question: ShopBot's guardrail blocked it before the model was called. Guardrails save money as well as risk.
+- **Repeats multiply the cost.** Week 11 runs the golden set several times for stable results, so budget for it.
+- **Use your own model's prices** with `--input-price` and `--output-price` (US dollars per million tokens). For example, `python day4.py cost --input-price 1 --output-price 5` ends with `$0.0057 per run` and `$0.34 a day`.
+- **These counts are estimates** (about 4 characters per token), and the fake's replies are shorter than a real model's. In production, use the counts the provider returns with every reply. With Claude Code: `python day4.py cost --live` (12 calls: G-012 is blocked before the model), and compare.
 
 ---
 
-## 8. LLM load testing
+## LLM load testing
 
-Load testing asks what happens with many users at once. `tools/server.py` (provided) serves ShopBot over HTTP: `POST /chat` with a message and a history. Your load test starts many simulated customers at the same time, each having a three-turn conversation, and reports failures and latency percentiles:
+**Why:** what happens when 20 customers chat at once? A load test answers that before real customers do.
 
-**Step 6 · Write `evals/load.py`**: open the file and replace its TODO line with the code below.  
-*Uses:* step 5 (`percentile`), a running `tools/server.py` · *Used by:* `day4.py load`, `tests/test_perf.py`
+The provided `shopbot/server.py` serves ShopBot over HTTP: send a `POST` to `/chat` with a message and a history, and you get the reply back as JSON. The provided `evals/load.py` starts many simulated customers at once, each having a three-turn conversation, and counts failures and latency.
 
-<details>
-<summary><b>Step 6</b> · <code>evals/load.py</code> · complete file to paste</summary>
+Run it. `day4.py load` starts the server on a free port, then sends 100 conversations, 20 at a time:
 
-```python
-"""Step 6: a small load test in plain Python. Many simulated customers chat with the server at once."""
-import json
-import time
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
-
-from evals.cost import percentile
-
-CONVERSATION = ["How long do I have to return something?", "Do you ship to Canada?", "Where is order 12345?"]
-
-
-def post_chat(url: str, message: str, history: list[dict]) -> dict:
-    request = urllib.request.Request(url, data=json.dumps({"message": message, "history": history}).encode(),
-                                     headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.loads(response.read())
-
-
-def one_customer(url: str) -> list[tuple[float, str | None]]:
-    """One three-turn conversation: (latency in ms, error or None) per message."""
-    history, results = [], []
-    for message in CONVERSATION:
-        start = time.perf_counter()
-        try:
-            reply = post_chat(url, message, history)
-            error = None if reply.get("reply") else "empty reply"
-        except OSError as err:                        # refused, reset, timed out, HTTP error
-            reply, error = {}, type(err).__name__
-        results.append(((time.perf_counter() - start) * 1000, error))
-        if error:
-            break
-        history += [{"role": "user", "content": message}, {"role": "assistant", "content": reply["reply"]}]
-    return results
-
-
-def load_test(url: str, users: int, conversations: int) -> dict:
-    """`conversations` conversations, at most `users` at the same time. Percentiles, not averages."""
-    start = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=users) as pool:
-        results = [r for batch in pool.map(one_customer, [url] * conversations) for r in batch]
-    seconds = time.perf_counter() - start
-    latencies = [ms for ms, error in results if error is None]
-    return {"requests": len(results), "failures": sum(error is not None for _, error in results),
-            "p50_ms": percentile(latencies, 50) if latencies else None,
-            "p95_ms": percentile(latencies, 95) if latencies else None,
-            "requests_per_s": len(results) / seconds}
+```powershell
+python day4.py load
 ```
-
-</details>
-
-**What it does**
-
-- Simulates many customers at once: each has a three-turn conversation with the ShopBot server over HTTP.
-- Counts failures (refused, timed out, empty replies) and reports latency percentiles and requests per second.
-
-**Key lines**
-
-- `with ThreadPoolExecutor(max_workers=users) as pool:`: up to `users` conversations at the same time.
-- `except OSError as err:`: connection refused, reset or timed out counts as a failure, not a crash.
-- `latencies = [ms for ms, error in results if error is None]`: percentiles from successful requests only.
-
-**Run it.** `load` starts the server on a free port, then sends 100 conversations, 20 at a time:
 
 ```text
-$ python day4.py load --fake
-ShopBot server at http://127.0.0.1:38673/chat (fake model); 100 conversations, 20 at a time
+ShopBot server at http://127.0.0.1:30598/chat (fake model); 100 conversations, 20 at a time
 300 requests, 0 failures
-p50 28.4 ms, p95 33.2 ms
+p50 16.5 ms, p95 18.7 ms
 ```
 
-(Your port and timings will differ.) A load test with a fake model still tests **your own infrastructure**. When this server was first written, it used Python's default listen backlog of 5 connections: a burst of 20 users got "connection refused". The fix is one line in `tools/server.py`, `request_queue_size = backlog` (128). **Locust**, the standard Python load-testing tool, runs the same scenario with a web dashboard: `tools/locustfile.py` is ready if you `pip install locust`.
+Your port and times will differ. Try `python day4.py load --users 50` too.
 
-What a fake model **cannot** tell you, and what to check with the real one:
+**A fake-model load test still finds real bugs, in your own code.** When this server was first written, it accepted only 5 waiting connections (Python's default), and a burst of 20 customers got "connection refused". The fix is one line in `shopbot/server.py`: `request_queue_size = backlog`.
 
-| With a real model | Why it matters |
+What a fake model **can't** tell you:
+
+| Check with a real model | Why it matters |
 |---|---|
-| Latency percentiles under load | Real replies take seconds. Users and threads pile up |
-| **Rate limits** (HTTP 429) | Providers cap requests and tokens per minute. Your bot needs backoff and a friendly message |
-| Cost of the load test itself | 20 users for an hour with a real model is a real bill. Agree on a budget first |
-| Timeouts and retries | A slow provider must not hang your server |
+| Latency under load | Real replies take seconds, so customers and threads pile up |
+| **Rate limits** (HTTP 429) | Providers cap requests and tokens per minute. The bot needs to wait and retry, and show a friendly message |
+| Timeouts | A slow provider must not hang your server |
+| The cost of the test itself | 20 users for an hour on a real model is a real bill. Agree a budget first |
 
-Run full-scale load against a fake or mocked model (tests your capacity), and a small, short load against the real model in a test environment (tests the provider path): `day4.py load` without `--fake` refuses more than 3 conversations. Never load-test a provider beyond the quota and terms you have agreed to.
+So: run large load tests against the fake model (that tests your capacity), and **small, short** ones against the real model in a test environment (that tests the path to the provider). `day4.py load --live` refuses more than 3 conversations. Never load-test a provider beyond the limits and terms you've agreed to.
 
-The cost and load code gets unit tests too. The load test runs against a real local server, with the fake model:
+**Locust** (optional) is the standard Python load-testing tool, with a live dashboard. `tools/locustfile.py` runs the same three-turn conversation; its first lines show how. Install Locust as the [Week 10 setup](../00-setup/week-10.md) shows (`pip install locust==2.47.0`).
 
-**Step 7 · Write `tests/test_perf.py`**: open the file and replace its TODO line with the code below.  
-*Uses:* steps 5–6, `tools/server.py` · *Used by:* `pytest`
+---
 
-<details>
-<summary><b>Step 7</b> · <code>tests/test_perf.py</code> · complete file to paste</summary>
+## Test the cost and load code
+
+**Why:** the cost report and the load test decide budgets and capacity. If their maths or their counting is wrong, every decision built on them is wrong too.
+
+### Step 5 · Write the tests for the cost and load code
+
+Open `tests/test_perf.py`, delete the TODO line, and paste:
 
 ```python
-"""Step 7: unit tests for the cost and load code. The load test runs against a real local server."""
+"""Step 5: tests for the cost and load code. The load test runs against a real local server."""
 import threading
 
 from evals.cost import cost_report, percentile
 from evals.load import load_test
 from shared.fake_llm import fake_llm
-from tools.server import make_server
+from shopbot.server import make_server
 
 
-def test_percentiles_use_the_nearest_rank():
+def test_one_slow_request_decides_p95():
     latencies = [10, 20, 30, 40, 50, 60, 70, 80, 90, 1000]
     assert percentile(latencies, 50) == 50
-    assert percentile(latencies, 95) == 1000          # one slow request decides p95: averages hide it
+    assert percentile(latencies, 95) == 1000          # the average (145) would hide it
 
 
 def test_cost_uses_the_price_per_million_tokens():
-    fixed = lambda question: {"usage": {"input_tokens": 250_000, "output_tokens": 50_000}}   # noqa: E731
-    report = cost_report([{"id": "A", "question": "q"}, {"id": "B", "question": "q"}], fixed,
-                         input_price=3.00, output_price=15.00)
+    def fixed_usage(question):
+        return {"usage": {"input_tokens": 250_000, "output_tokens": 50_000}}
+
+    rows = [{"id": "A", "question": "q"}, {"id": "B", "question": "q"}]
+    report = cost_report(rows, fixed_usage, input_price=3.00, output_price=15.00)
     assert (report["input_tokens"], report["output_tokens"]) == (500_000, 100_000)
-    assert round(report["cost_usd"], 2) == 3.00       # 0.5 M x $3 + 0.1 M x $15
+    assert round(report["cost_usd"], 2) == 3.00       # 0.5 million x $3 + 0.1 million x $15
 
 
 def test_load_test_counts_requests_and_failures():
@@ -512,78 +460,71 @@ def test_load_test_counts_requests_and_failures():
         server.shutdown()
 ```
 
-</details>
+**How it works:**
 
-**What it does**
+- The percentile test uses ten numbers where you can see the answer: one slow request **is** the p95.
+- The cost test uses a stand-in `ask` that always reports the same token counts, so the right cost is easy to work out by hand: $3.00.
+- The load test starts a real ShopBot server in the background (with the fake model), runs a small load test against it, and stops it in `finally`, even if an assert fails. Ten conversations of three messages must give 30 requests and no failures, and a wrong address must count as a failure, not crash the test.
 
-- Unit tests for the cost and load code: percentiles, the price formula, and a real load test against a local server.
-- The server uses the fake model and port 0 (any free port), so the test is fast and never clashes with another program.
+Now run **all** your tests:
 
-**Key lines**
-
-- `assert percentile(latencies, 95) == 1000`: one slow request decides p95.
-- `make_server(fake_llm, port=0)`: a real HTTP server, with the fake model.
-- `url.replace("/chat", "/nope")`: a wrong address must be counted as a failure.
-
-```text
-$ python -m pytest tests
-......................................                                   [100%]
-38 passed in 0.69s
+```powershell
+python -m pytest tests
 ```
 
-Thirty-eight tests: Monday to Wednesday's 30, and today's 8.
+```text
+........                                                                 [100%]
+8 passed in 0.72s
+```
+
+That's every step done.
 
 ---
 
-## Today's files: what uses what
+## If something goes wrong
 
-| File | You write or provided | Uses | Used by |
-|---|---|---|---|
-| `evals/conversation.py` | step 3 | `shopbot/` | `day4.py chat`, `drift`, tests |
-| `tests/test_multiturn.py` | step 4 | step 3, `conftest.py` | `pytest` |
-| `evals/cost.py` | step 5 | — | `day4.py cost`, `evals/load.py`, tests |
-| `evals/load.py` | step 6 | step 5, `tools/server.py` | `day4.py load`, tests |
-| `tests/test_perf.py` | step 7 | steps 5–6 | `pytest` |
-| `tools/server.py`, `tools/locustfile.py` | provided | `shopbot/`, Locust | you |
-
-| Command | Calls the model? |
+| You see | Do this |
 |---|---|
-| `python day4.py <command> --fake`, `python -m pytest tests` | No |
-| `python day4.py chat` / `drift` / `cost` | Yes: 4 / 18 / 12 Claude Code calls |
-| `python -m pytest tests/test_multiturn.py --live` | Yes: about 30 Claude Code calls |
-| `python day4.py load --conversations 3 --users 1` | Yes: 9 Claude Code calls (the live maximum) |
-
----
-
-## Use cases
-
-- **Prompt change review:** compare output tokens and p95 latency before and after. Longer replies mean higher cost and latency.
-- **New memory feature:** add retention tests at both sides of the new limit, plus a two-session isolation test.
-- **Capacity planning:** a load test with a fake model to size servers, then a small real-model run to check rate limits.
-- **Budgeting CI:** use `day4.py cost` with your prices to decide how many repeats per merge request you can afford.
+| `Step 4 is not done yet: paste the code ...` | `evals/cost.py` still holds the TODO line. `cost` and `load` need it. |
+| `can't open file ... day4.py` | You're not in the `day-4` folder. `cd` into it. |
+| `Can't find the starter's shared/ folder` | `day-4` was moved out of the copied `week-10` folder. Keep it next to `shopbot` and `shared`. |
+| `fixture 'ask' not found` | The test file isn't in `day-4/tests/`, or `conftest.py` is missing. |
+| `load` shows failures | Another program may be slowing your machine down. Try `--users 5`. If failures stay, compare with the solution. |
+| `Live load tests cost real model calls` | That's on purpose. Use `--live --conversations 3 --users 1`. |
+| `MODEL ERROR` with `--live` | Claude Code isn't installed or signed in. Leave out `--live`. |
+| A test fails and you can't see why | Compare your file with [`starter/solutions/day-4/`](starter/solutions/day-4/). |
 
 ---
 
 ## Key takeaways
 
-- **Script conversations as paths through the flow map**, and assert on every turn.
-- **Every turn costs tokens.** Truncate deliberately, test the limit from both sides, and watch for lost-in-the-middle effects.
-- **Session leakage is the worst multi-turn bug.** Test isolation explicitly.
-- **Conversation drift** shows up over long chats. Check invariants on every turn against the real model.
-- **Report latency as percentiles and cost per run.** Fake models test your code and infrastructure; real models test latency, rate limits, and cost.
+- **Test conversations as paths through the flow map**, and check every turn, not just the last.
+- **Memory has a limit, and the limit is a requirement.** Test both sides of it: remembered before, forgotten after.
+- **Session leakage is the worst multi-turn bug.** Test that customers never see each other's data.
+- **Drift shows up in long chats.** Check invariants on every turn, and run it against the real model.
+- **Report latency as percentiles, and cost per run.** The fake model tests your code and servers; only the real model shows real latency, rate limits and cost.
 
 ### Check your understanding
 
-1. Why does `test_order_number_is_forgotten_after_the_history_limit` assert `None` instead of `"67890"`?
-2. A prompt change adds no new input tokens, but p95 latency doubles. What likely changed?
-3. Your load test with the fake model shows 0 failures. Name two problems it could not have found.
+1. Why does `test_order_number_is_forgotten_after_the_history_limit` expect `None`, not `"67890"`?
+2. A prompt change adds no input tokens, but p95 latency doubles. What probably changed?
+3. Your load test with the fake model shows 0 failures. Name two problems it couldn't have found.
+
+<details>
+<summary>Answers</summary>
+
+1. ShopBot keeps only the last 6 messages. After three more turns, the message with 67890 is gone, so forgetting it is the designed behaviour. The test pins that limit down; if the requirement changes, the test changes with it.
+2. The replies got longer. Output is generated one token at a time, so more output tokens means slower replies, and higher cost.
+3. For example: the provider's rate limits (HTTP 429), real-model latency under load, timeouts when the provider is slow, and the cost of running it for real.
+
+</details>
 
 ---
 
 ## Sources & further reading (optional)
 
-- Anthropic — *Context windows*: https://platform.claude.com/docs/en/build-with-claude/context-windows
-- Liu et al. — *Lost in the Middle: How Language Models Use Long Contexts*: https://arxiv.org/abs/2307.03172
-- OpenAI — *Latency optimization*: https://developers.openai.com/api/docs/guides/latency-optimization
-- DeepEval — *Knowledge Retention*: https://deepeval.com/docs/metrics-knowledge-retention
+- Anthropic: *Context windows*: https://platform.claude.com/docs/en/build-with-claude/context-windows
+- Liu et al.: *Lost in the Middle: How Language Models Use Long Contexts*: https://arxiv.org/abs/2307.03172
+- OpenAI: *Latency optimization*: https://developers.openai.com/api/docs/guides/latency-optimization
+- DeepEval: *Knowledge Retention*: https://deepeval.com/docs/metrics-knowledge-retention
 - Locust documentation: https://docs.locust.io/en/stable/

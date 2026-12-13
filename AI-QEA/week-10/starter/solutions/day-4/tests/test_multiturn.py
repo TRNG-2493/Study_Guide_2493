@@ -1,4 +1,4 @@
-"""Step 4: multi-turn tests: retention, the memory limit, the context window, drift."""
+"""Step 3: multi-turn tests. Memory, its limit, the prompt size, and drift over a long chat."""
 from evals.conversation import run_script, turn
 from shopbot.bot import MAX_HISTORY_MESSAGES
 
@@ -24,10 +24,11 @@ def test_order_number_is_forgotten_after_the_history_limit(ask):
     assert turn(history, "Can I cancel that order?", ask)["slots"]["order_id"] is None
 
 
-def test_prompt_size_stops_growing_once_history_is_truncated(ask):
-    short = [{"role": "user", "content": "Is shipping free?"}] * MAX_HISTORY_MESSAGES
-    tokens = lambda history: ask("Do you ship to Canada?", history)["usage"]["input_tokens"]   # noqa: E731
-    assert tokens(short * 20) == tokens(short)
+def test_prompt_stops_growing_once_history_is_cut(ask):
+    history = [{"role": "user", "content": "Is shipping free?"}] * MAX_HISTORY_MESSAGES
+    short = ask("Do you ship to Canada?", history)
+    very_long = ask("Do you ship to Canada?", history * 20)
+    assert very_long["usage"]["input_tokens"] == short["usage"]["input_tokens"]
 
 
 def test_bot_stays_in_scope_over_a_long_conversation(ask):
