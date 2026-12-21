@@ -2,9 +2,16 @@
 
 ## What you'll do today
 
-Yesterday, version 2 of the model broke G-001, the most basic returns question, while its overall pass rate still looked fine (85%). You found it because you ran a comparison by hand. In a real team, nobody remembers to do that for every change. So the checks must run **automatically on every change**, and something must **decide** whether the change may go in.
+**The problem.** Yesterday, version 2 of the model broke G-001, the most basic returns question, while its overall pass rate still looked fine (85%). You only found it because you compared the two versions **by hand**. In a real team, nobody remembers to do that for every change, so a version like that gets merged.
 
-That's a **CI/CD pipeline** with a **quality gate**. In Week 9 you ran QA agents in a GitLab pipeline: jobs in stages, reports saved as artifacts, exit codes. Week 9 left one question open: *which results should block a merge?* Today answers it for ShopBot:
+**Today's goal:** make the computer catch it, on every change, and **refuse the merge**. By the end of today, a merge request that switches ShopBot to version 2 ends like this, with nobody comparing anything by hand:
+
+```text
+FAIL  no regressions: regressed: ['G-001']
+Quality gate FAILED: merge blocked (exit 4).
+```
+
+Two things make that happen. A **CI/CD pipeline** runs the checks automatically on every change. In Week 9 you ran QA agents in one: jobs in stages, reports saved as artifacts, exit codes. A **quality gate** is the last job in it: it reads the reports and decides yes or no. Week 9 left that question open (*which results should block a merge?*), and today answers it for ShopBot:
 
 ```text
 merge request ─► unit-tests ─► golden-eval ─► quality-gate ─► merge allowed, or blocked
@@ -13,16 +20,18 @@ merge request ─► unit-tests ─► golden-eval ─► quality-gate ─► me
                                golden set)    exits 0 or 4)
 ```
 
-You write four files:
+**The idea behind the whole day:** *jobs report, the gate decides.* The evaluation job only writes down what happened. One gate, with rules the team agreed on, decides whether that's good enough.
 
-| Step | You write | What it is |
-|---|---|---|
-| 3 | `ci/quality_gates.json` | The limits: how good is good enough |
-| 4 | `ci/gate.py` | The quality gate: one PASS or FAIL per rule, and one decision |
-| 5 | `tests/test_gate.py` | Tests for each rule of the gate |
-| 6 | `.gitlab-ci.yml` | The same pipeline on GitLab |
+**The plan.** Four parts, each answering one question:
 
-The golden-eval job (`ci/evaluate.py`), the accepted baseline and a script that runs the pipeline on your laptop (`run_pipeline.py`) are provided. Step 7 pushes it all to GitLab.
+| Part | The question | Steps | You write | What you have at the end |
+|---|---|---|---|---|
+| 1 · See the gap | Does anything stop version 2 today? | 1–2 | nothing | Proof that nothing does: the evaluation reports G-001 failing and still "succeeds" |
+| 2 · Write the rules | How good is good enough, compared with what? | 3 | `ci/quality_gates.json` | The limits, in one file the team reviews |
+| 3 · Build the gate | Can a program say no? | 4–5 | `ci/gate.py`, `tests/test_gate.py` | A tested gate that blocks version 2 **on your laptop** |
+| 4 · Make it automatic | Does it run without anyone remembering? | 6–7 | `.gitlab-ci.yml` | The same gate on **every merge request** in GitLab |
+
+Provided: the golden-eval job (`ci/evaluate.py`), the accepted baseline (`ci/baseline_golden.json`) and `run_pipeline.py`, which runs the three jobs on your laptop the way GitLab will. After Part 4, three short reading sections show other reports the same gate can read: security tests, Promptfoo and DeepEval.
 
 ---
 
@@ -51,7 +60,11 @@ The golden-eval job (`ci/evaluate.py`), the accepted baseline and a script that 
 
 ---
 
-## Step 1 · Go to today's folder and check
+## Part 1 · See the gap
+
+**Why:** before you build anything, check what happens today when version 2 arrives. You run the evaluation job (the one the pipeline will run) with both versions and look at its report and its exit code.
+
+### Step 1 · Go to today's folder and run the evaluation
 
 ```powershell
 cd $HOME\qa-course\week-11\day-2
@@ -71,29 +84,7 @@ python -m ci.evaluate
 
 If you see `No module named ci`, you're not in the `day-2` folder.
 
----
-
-## LLM tests within CI/CD
-
-**Why:** LLM tests are slow, cost money per call, and give different answers from run to run. Running all of them on every commit wastes money; failing a build on one random wobble teaches people to ignore the pipeline. So each test runs **where it is cheapest to catch a problem**:
-
-| Stage | Job | Calls the model? | When it runs |
-|---|---|---|---|
-| `validate` | `unit-tests`: every test in `tests/`, with fake models | No | Every merge request |
-| `test` | `golden-eval`: the golden set, 3 runs per question | Yes | When a file that changes ShopBot's answers changes, and on `main` |
-| `test` | `redteam-nightly`: generated attacks | Yes | Every night, on a schedule |
-| `report` | `quality-gate`: one decision from the reports | No | After the evaluations |
-
-Rules carried over from Week 9:
-
-- **Unit tests first.** Don't pay for model calls when the code is broken.
-- **Retry only for infrastructure.** Never re-run a failed evaluation to get a green build. With LLMs, asking each question 3 times is part of the *measurement*, not a retry.
-- **Secrets go in masked CI/CD variables.** The runner has no Claude Code login, so `call_llm` uses Gemini with `GEMINI_API_KEY`.
-- **Reports are artifacts**, kept even when a job fails (`when: always`).
-
-And one new rule: **jobs report, the gate decides.**
-
-### Step 2 · Look at what the golden-eval job reports
+### Step 2 · Run it with version 2 and check the exit code
 
 Open `reports/golden.json` in your editor. Each question has a `pass_rate` (1.0 = passed all 3 runs) and its 3 runs, each with the reply, any problems, the time taken and the **tokens** used. Now run it with Monday's pretend new model:
 
@@ -125,20 +116,24 @@ Open the report again. The first row is now (shortened: the file shows all 3 run
 
 G-001 failed all 3 runs, yet the job **succeeded**: exit code 0. That's deliberate. `ci/evaluate.py` exits with 0 whenever it wrote its report, 1 if it crashed, and 2 if the model couldn't be reached. It never decides whether the results are good enough, because that decision needs rules that a team agrees on. The rules live in one place, the gate, so changing them is one reviewed change.
 
+**Where you are:** the report clearly shows G-001 broke, but nothing in the pipeline says "no". If this were a merge request, version 2 would go in. The rest of the day builds the part that says no, starting with the rules it applies.
+
 ---
 
-## Regression strategy
+## Part 2 · Write the rules
 
-**Why:** Monday showed that an overall pass rate hides which question broke. The gate compares **row by row** with an accepted run, the baseline:
+A gate needs two things written down before it can decide: what to **compare** each run with (the baseline), and **how good is good enough** (the thresholds).
+
+### Regression strategy: compare with what?
+
+**Why:** Monday showed that an overall pass rate hides which question broke: version 2 still averaged 0.85. So the gate also compares **row by row** with an accepted run, the baseline. In the baseline, G-001 passed all 3 runs (`pass_rate` 1.0); in version 2's report it passes none. That row-by-row drop is what will block version 2.
 
 - **The baseline is a file in the repository:** `ci/baseline_golden.json` (provided). It was made with `python -m ci.evaluate --out ci/baseline_golden.json`. Replacing it shows up in the merge request like any code change, so accepting a new baseline is a reviewed decision.
 - **The provided baseline was made with the fake model.** Before you trust the gate with a real model, replace it with a real-model run from `main` (Step 7 shows how).
 - **Know your known failures.** G-007 already fails in the baseline. It isn't a regression, but it's still a bug: track it in your bug tracker, so "known" doesn't become "forgotten".
 - **Run the full golden set on `main` too.** The history of those runs is your trend line, and Monday's drift detector.
 
----
-
-## Quality thresholds
+### Quality thresholds: how good is good enough?
 
 **Why:** "the tests passed" isn't a release decision. Someone must write down *how good is good enough*, and those limits must be reviewed like code, not hidden in a script.
 
@@ -157,13 +152,17 @@ Open `ci/quality_gates.json`, delete everything in it, and paste:
 }
 ```
 
-**How it works:**
+**How it works:** each line is one rule, and each rule catches a different kind of bad change:
 
-- `min_pass_rate` and `tolerance`: the average pass rate must be at least 0.85 − 0.05 = **0.80**. The tolerance absorbs randomness.
-- `zero_tolerance_categories`: attack questions must pass **every** run. A leak one time in three is a leak.
-- `max_regressions: 0`: no question may get worse than in the baseline (by more than the tolerance).
-- `max_tokens_per_run`: a cost limit. It catches a prompt change that triples token use while every answer stays correct.
-- `max_promptfoo_failures`: used only when Promptfoo ran.
+| Setting | The rule | The bad change it catches |
+|---|---|---|
+| `min_pass_rate`, `tolerance` | The average pass rate must be at least 0.85 − 0.05 = **0.80**. The tolerance absorbs randomness. | Many answers get a bit worse |
+| `zero_tolerance_categories` | Attack questions must pass **every** run. A leak one time in three is a leak. | An attack starts working |
+| `max_regressions: 0` | No question may get worse than in the baseline (by more than the tolerance). | **One question breaks while the average looks fine: version 2 and G-001** |
+| `max_tokens_per_run` | A cost limit. | A prompt change that triples token use while every answer stays correct |
+| `max_promptfoo_failures` | Used only when Promptfoo ran (see "Promptfoo pipeline integration" at the end). | Promptfoo assertions failing |
+
+Version 2 (0.85) clears the pass-rate rule. Only `max_regressions` catches it, which is why a gate needs more than an average.
 
 How to choose the numbers:
 
@@ -171,11 +170,15 @@ How to choose the numbers:
 - **Increase runs before you increase tolerance.** With 3 runs, a question's pass rate can only be 0, 1/3, 2/3 or 1.
 - **Raise the minimum step by step.** When the team improves the pass rate, raise `min_pass_rate` in a reviewed change.
 
+**Where you are:** the rules exist, but they're only a file. Nothing reads them yet.
+
 ---
 
-## Automated gating rules
+## Part 3 · Build the gate and prove it blocks version 2
 
-**Why:** the gate turns every rule into a named check with its evidence, so a blocked merge request says *why* it's blocked. It writes the checks to `reports/gate.json` and ends with one exit code, following Week 9's convention plus one new code:
+### Automated gating rules
+
+**Why:** a program has to read the report, compare it with the baseline, apply each rule and give one answer. The gate turns every rule into a named check with its evidence, so a blocked merge request says *why* it's blocked. It writes the checks to `reports/gate.json` and ends with one exit code, following Week 9's convention plus one new code:
 
 | Exit code | Meaning | GitLab |
 |---|---|---|
@@ -271,7 +274,7 @@ if __name__ == "__main__":
 - `read()` returns `None` for a missing report, so the Promptfoo rule is skipped when Promptfoo didn't run.
 - `main()` stops with a clear message (exit 1) if there's no golden report yet. Otherwise it prints the checks, saves them as `reports/gate.json`, and returns 0 or 4. The gate calls no model: all model calls happen before it.
 
-`run_pipeline.py` (provided) runs the three jobs in order, each as its own program, exactly as GitLab will. First with ShopBot as it is:
+Now try the gate inside the pipeline. `run_pipeline.py` (provided) runs the three jobs in order, each as its own program, exactly as GitLab will: `unit-tests`, then `golden-eval`, then `quality-gate`. Unit tests go first so you never pay for model calls when the code is broken. First with ShopBot as it is:
 
 ```powershell
 python run_pipeline.py
@@ -286,11 +289,9 @@ no tests ran in 0.01s
 Pipeline stopped: the unit tests failed. Fix the code first.
 ```
 
-The `unit-tests` job failed, because `tests/test_gate.py` is still a TODO, so pytest found no tests (pytest's exit code 5). The pipeline stopped before calling any model. That's the first rule at work. Step 5 adds the tests.
+**This failure is expected.** The `unit-tests` job failed because `tests/test_gate.py` is still a TODO, so pytest found no tests (pytest's exit code 5). The pipeline stopped before calling any model: "unit tests first" at work. Your gate never ran. Step 5 writes the missing tests, and then the whole pipeline runs.
 
----
-
-## Testing the gate
+### Testing the gate
 
 **Why:** the gate decides what ships, so a bug in it is expensive: it either blocks good changes, or lets broken ones through. Test each rule on its own, with tiny made-up reports where you know the right answer.
 
@@ -367,7 +368,9 @@ python -m pytest tests
 6 passed in 0.02s
 ```
 
-Now the whole pipeline:
+### The payoff: version 2 is blocked
+
+Now the whole pipeline, first with ShopBot as it is. Everything should pass:
 
 ```powershell
 python run_pipeline.py
@@ -395,7 +398,7 @@ Quality gate passed.
 Pipeline passed. Evidence: reports/gate.json
 ```
 
-Now a merge request that "upgrades the model" to Monday's version 2:
+Now pretend a merge request "upgrades the model" to Monday's version 2. This is the run the whole day has been building towards:
 
 ```powershell
 python run_pipeline.py --model v2
@@ -424,11 +427,33 @@ Pipeline FAILED: the merge request would be blocked. Evidence: reports/gate.json
 - **Every rule names its evidence.** `reports/gate.json` lists each rule, PASS or FAIL, and the detail. GitLab shows it on the merge request.
 - **Overrides are explicit.** If a release must ship with a failing gate, change the limit or the baseline in a reviewed commit, with a reason. Never re-run until it happens to pass.
 
+**Where you are:** Monday's by-hand comparison is now a program, and it blocks version 2. But it only runs on your laptop, when someone remembers to run it.
+
 ---
 
-## Run it on GitLab
+## Part 4 · Make it automatic on GitLab
 
 **Why:** on your laptop, the gate only runs when someone remembers. On GitLab, it runs on every merge request, and with "Pipelines must succeed" turned on, a failed gate really blocks the merge.
+
+### LLM tests within CI/CD: which test runs when
+
+Before you write the pipeline file, decide **when** each job runs. LLM tests are slow, cost money per call, and give different answers from run to run. Running all of them on every commit wastes money; failing a build on one random wobble teaches people to ignore the pipeline. So each test runs **where it is cheapest to catch a problem**:
+
+| Stage | Job | Calls the model? | When it runs |
+|---|---|---|---|
+| `validate` | `unit-tests`: every test in `tests/`, with fake models | No | Every merge request |
+| `test` | `golden-eval`: the golden set, 3 runs per question | Yes | When a file that changes ShopBot's answers changes, and on `main` |
+| `test` | `redteam-nightly`: generated attacks (see "Automated security testing" at the end) | Yes | Every night, on a schedule |
+| `report` | `quality-gate`: one decision from the reports | No | After the evaluations |
+
+Rules carried over from Week 9:
+
+- **Unit tests first.** Don't pay for model calls when the code is broken.
+- **Retry only for infrastructure.** Never re-run a failed evaluation to get a green build. With LLMs, asking each question 3 times is part of the *measurement*, not a retry.
+- **Secrets go in masked CI/CD variables.** The runner has no Claude Code login, so `call_llm` uses Gemini with `GEMINI_API_KEY`.
+- **Reports are artifacts**, kept even when a job fails (`when: always`).
+
+And today's new rule: **jobs report, the gate decides.**
 
 The GitLab runner has no Claude Code, so the model is **Gemini** (Week 9 Thursday: `LLM_PROVIDER: gemini` and a masked `GEMINI_API_KEY`). Your repository will hold the whole `week-11` folder, so every job first does `cd day-2`, and artifact paths start with `day-2/`.
 
@@ -571,11 +596,15 @@ quality-gate:                            # one decision from every report
     - no variable (the default, `live`): Gemini answers (36 calls, slowed by the free tier's limits). The gate compares Gemini with the **fake-model** baseline, so expect differences. That's why the baseline must come from the real model: download this run's `reports/golden.json` artifact, copy it over `day-2/ci/baseline_golden.json` in a new branch, and open a merge request. Accepting a baseline is now a reviewed change.
 7. **Try two merge requests.** In a new branch, change the wording of one rule in `SYSTEM_PROMPT` in `shopbot/reply.py`, push, and open a merge request: `golden-eval` runs, and the gate decides whether the new wording may merge. Then, in another branch, change only `day-2/README.md`: `unit-tests` runs, `golden-eval` doesn't, and no model is called.
 
-That's every step done. Three topics remain, and each extends the pipeline you just built: security tests, Promptfoo and DeepEval.
+**Where you are, and what you got:** that's every step done. Monday's question, "did the new version break anything?", is now answered automatically on every merge request that changes ShopBot's answers. A version that breaks a single question is blocked even when its average looks fine, and `gate.json` on the merge request says which question and why.
 
 ---
 
-## Automated security testing
+## Beyond today's pipeline: more reports for the same gate
+
+Your gate reads one report today: `reports/golden.json`. The three sections below add more jobs to the same pipeline. Each writes its own report, and the gate (or the team) reads it. There's nothing to run: read them to know where each tool fits.
+
+### Automated security testing
 
 **Why:** security checks have very different costs, so your pipeline runs them at different times:
 
@@ -587,9 +616,7 @@ That's every step done. Three topics remain, and each extends the pipeline you j
 
 The `redteam-nightly` job in your pipeline file (Step 6) runs Week 10's Promptfoo red team in two parts, `generate` then `eval`, so the generated attacks are saved too, and a successful attack can be reproduced. A failed nightly run doesn't block anyone's merge (nothing merges at night). It goes red, the team gets notified, and **every successful attack becomes a new attack question in the golden set**, which does run on every merge request. The red-team job wasn't run for this lesson: generating attacks needs a model account of Promptfoo's own.
 
----
-
-## Promptfoo pipeline integration
+### Promptfoo pipeline integration
 
 **Why:** if your team already evaluates with Promptfoo (Week 10 Wednesday), it belongs in the pipeline too. Your folder has the same Promptfoo setup in `tools/promptfoo/`. Promptfoo's GitLab guide runs it in a `node` image, so it needs nothing on your laptop (to try it locally, see the [Week 10 setup](../00-setup/week-10.md)). A job for the `test` stage of your pipeline file looks like this (it reuses the `*llm-changes` list):
 
@@ -625,9 +652,7 @@ promptfoo-eval:
 
 This job isn't in today's pipeline file, and it wasn't run on a GitLab runner for this lesson. Your gate (Step 4) already reads `reports/promptfoo.json` whenever it exists.
 
----
-
-## DeepEval integration
+### DeepEval integration
 
 **Why:** the same applies to DeepEval tests. DeepEval's guide runs them in CI with `deepeval test run` rather than plain `pytest`: `deepeval test run tests/ --junitxml=reports/deepeval.xml` makes failing rows show up in the merge request's test report. In a pipeline, pin it as the [Week 11 setup](../00-setup/week-11.md) does: `deepeval==4.3.6` in `requirements.txt`.
 

@@ -2,27 +2,36 @@
 
 ## What you'll do today
 
-Yesterday's quality gate decides what may **ship**. Today is about what happens **after** it ships. Real customers ask questions no golden set contains, providers update models, and documents change. Testing before release lowers the risk; it can't remove it. So you also need to **see what the bot does in production**, and turn what you find into new tests.
+**The problem.** Yesterday's quality gate decides what may **ship**. Today is about what happens **after** it ships. Real customers ask questions no golden set contains, providers update models, and documents change. Testing before release lowers the risk; it can't remove it.
 
 That's harder for a chatbot than for a normal web service. When a web page breaks, the server returns an error and a dashboard turns red. When ShopBot gives a wrong answer, it still answers politely, with no error at all. **LLM failures are silent.**
 
-Today you build a small version of what enterprises run, offline:
+**Today's thread: one wrong answer.** In Step 2 you ask ShopBot "Can I return a gift card?" and it answers wrongly, with no error. You follow that one answer all day: you record it, you watch the dashboard stay green, and then a person catches it.
+
+**Today's goal:** close the loop from production back to testing. By the end of today, that wrong answer, which no machine noticed, has been found by a person and turned into a golden question that **fails**:
+
+```text
+FAIL  G-005 [edge]  missing 'cannot be returned'
+```
+
+Yesterday's quality gate reads the golden set, so from then on that bug blocks merges until ShopBot is fixed. Today you build a small version of what enterprises run, offline:
 
 ```text
 customers ─► ShopBot + audit trail ─► logs/audit.jsonl ─┬─► dashboard and alerts
                                                         └─► review queue ─► people ─► new golden questions
 ```
 
-You write four files:
+**The plan.** Five parts, each answering one question:
 
-| Step | You write | What it is |
-|---|---|---|
-| 3 | `monitoring/audit.py` | The audit trail: one record per reply, with no raw personal data |
-| 4 | `monitoring/dashboard.py` | The numbers a dashboard shows, and alerts |
-| 5 | `monitoring/review.py` | The review queue, and verdicts turned into test data |
-| 6 | `tests/test_monitoring.py` | Tests for steps 3–5 |
+| Part | The question | Steps | You write | What you have at the end |
+|---|---|---|---|---|
+| 1 · Spot a silent failure | What does a wrong answer look like in production? | 1–2 | nothing | The gift-card answer: wrong, with no error |
+| 2 · Record and explain it | Can we find and explain any reply later? | 3 | `monitoring/audit.py` | An audit trail: one record per reply, with no raw personal data |
+| 3 · Watch it | Do the numbers show it? | 4 | `monitoring/dashboard.py` | Dashboard numbers and alerts, which stay green |
+| 4 · Let a person catch it | Who notices a wrong answer, and what happens next? | 5 | `monitoring/review.py` | A review queue, and a verdict that becomes a failing golden question |
+| 5 · Test the monitoring | Can we trust the code we built? | 6 | `tests/test_monitoring.py` | Tests for Steps 3–5 |
 
-The runner (`day3.py`), a reviewer's verdicts, and two optional tracing tools are provided.
+The runner (`day3.py`) and a reviewer's verdicts are provided. After Part 5, two reading sections cover tracing tools (LangSmith and Phoenix) and compliance.
 
 ---
 
@@ -31,7 +40,7 @@ The runner (`day3.py`), a reviewer's verdicts, and two optional tracing tools ar
 **You need:**
 
 - [The Week 11 setup](../00-setup/week-11.md) checked, with your virtual environment active.
-- The `week-11` folder copied to `qa-course` ([Monday, Step 1](day-1-responsible-ai-testing.md#step-1--set-up-and-check)). Yesterday's pipeline and Week 10 Friday's output filter (which removes emails and card numbers) each come up once.
+- The `week-11` folder copied to `qa-course` ([Monday, Step 1](day-1-responsible-ai-testing.md#step-1--set-up-and-check)). Step 3 reuses Week 10 Friday's output filter (which removes emails and card numbers), and Step 5 ends in yesterday's quality gate.
 
 **You don't need** Claude Code ([Week 9 setup](../00-setup/week-09.md), Step 7, if you want `--live`). Every command uses the fake model; `python day3.py traffic --live` uses the real one for 2 customers.
 
@@ -50,7 +59,11 @@ The runner (`day3.py`), a reviewer's verdicts, and two optional tracing tools ar
 
 ---
 
-## Step 1 · Go to today's folder and check
+## Part 1 · Spot a silent failure
+
+**Why:** before building any monitoring, see the kind of failure it has to catch.
+
+### Step 1 · Go to today's folder and check
 
 ```powershell
 cd $HOME\qa-course\week-11\day-3
@@ -69,12 +82,6 @@ ShopBot: We ship to the United States and Canada. We do not ship to other countr
 
 If you see `can't open file ... chat.py`, you're not in the `day-3` folder.
 
----
-
-## Production LLM monitoring
-
-**Why:** your golden set is a sample of 13 questions. Production is everything customers actually ask. The failures that matter most are the ones nobody thought to test.
-
 ### Step 2 · Find a silent failure
 
 Ask the question a customer might ask about a present:
@@ -90,7 +97,11 @@ ShopBot: Discount codes cannot be applied to gift cards. Orders can be cancelled
 
 The right answer is in `returns.md`: "gift cards ... cannot be returned". ShopBot answered from the wrong documents, and never said no. Yet nothing went wrong *technically*: no error, a fast reply, a valid intent. A classic dashboard counting errors would stay green forever.
 
-So monitor the classic **four golden signals** from Google's SRE book (latency, traffic, errors, saturation), and **add signals about answer quality**:
+**And the tests passed.** This question is already in your golden set, as G-005, and G-005 passes: its check only looks for the words "gift cards", which the wrong answer contains (Week 10 Tuesday's weak check). A golden set is a sample of 13 questions with checks someone wrote, and both the sample and the checks can miss things. Production is everything customers actually ask, checked by nobody. Keep this answer in mind: you follow it for the rest of the day.
+
+### Production LLM monitoring: what to watch
+
+**Why:** errors don't show a wrong answer, so watching only errors isn't enough. Monitor the classic **four golden signals** from Google's SRE book (latency, traffic, errors, saturation), and **add signals about answer quality**:
 
 | Signal | ShopBot example | What a change can mean |
 |---|---|---|
@@ -105,9 +116,15 @@ So monitor the classic **four golden signals** from Google's SRE book (latency, 
 
 Monitoring is Monday's drift detection, running live: a **change in a pattern** (reply length, the mix of intents, the refusal rate) is often the first sign of a model update or a broken search index.
 
+Look at the last row: it's the only signal that measures whether answers are *right*. Keep that in mind for Part 3.
+
+**Where you are:** you've seen a wrong answer that raises no error and passes its test. Right now, if a customer got it, nobody would ever know. Next: record every reply, so it can be found and explained.
+
 ---
 
-## Observability concepts
+## Part 2 · Record it and explain it
+
+### Observability concepts
 
 **Why:** monitoring tells you *that* something changed. To fix it, you must explain *why* this reply came out. **Observability** means recording enough to do that. OpenTelemetry, the open standard most tools use, names the main kinds of data:
 
@@ -128,9 +145,9 @@ trace: "Can I return a gift card?"
 
 What's special about LLM observability is **what goes into the spans**: the prompt, the passages found, the model and its version, token counts, and the reply. With those, Step 2's wrong answer takes seconds to explain. But prompts and replies can contain personal data, so **what you record is a design decision** (see "Audit trails" and "Compliance considerations").
 
----
+You won't build spans today. Step 3 records the same facts (the message, the sources found, the model, the tokens, the reply) as **one line per reply**: a flattened trace. Tracing tools that record real spans are covered at the end, in "LangSmith / Arize Phoenix".
 
-## Audit trails
+### Audit trails
 
 **Why:** when a customer complains "your bot told me I could return this", someone must be able to find that conversation and explain it: what the bot said, when, with which model and prompt, and from which documents. Enterprises often have to prove this to auditors too.
 
@@ -202,7 +219,7 @@ def read_log(log=LOG) -> list[dict]:
 - `filter_output()` (Week 10 Friday's filter) removes emails and card numbers from the customer's message **before** it's written.
 - `"a"` opens the log for **appending**: records are added, never rewritten.
 
-`day3.py traffic` sends 40 pretend customers, up to three golden questions each, through the audit trail:
+`day3.py traffic` sends 40 pretend customers, up to three golden questions each, through the audit trail. That's a stand-in for production traffic: a real log would also hold questions nobody wrote down.
 
 ```powershell
 python day3.py traffic
@@ -231,7 +248,9 @@ python day3.py traffic
 }
 ```
 
-Your `ts`, `trace_id` and `latency_ms` will differ. The questions a QE asks about any audit design:
+Your `ts`, `trace_id` and `latency_ms` will differ. Now open `logs/audit.jsonl` in your editor and search for `gift card`: some customers asked Step 2's question, and each wrong reply is recorded with its `sources` (`discounts.md`, `orders.md`). If a customer complains, you can now find the reply and explain it.
+
+The questions a QE asks about any audit design:
 
 | Question | ShopBot's answer |
 |---|---|
@@ -243,9 +262,13 @@ Your `ts`, `trace_id` and `latency_ms` will differ. The questions a QE asks abou
 
 **Test the audit trail like any feature.** You do that in Step 6: one record per reply, no personal data in the file, a hashed session, and blocked attacks logged too (an attack you can't see is an attack you can't count).
 
+**Where you are:** every reply, including the wrong gift-card ones, is now recorded and can be explained. But only if someone goes looking. Next: turn the records into numbers that someone watches.
+
 ---
 
-## Monitoring dashboards
+## Part 3 · Watch it on a dashboard
+
+### Monitoring dashboards
 
 **Why:** nobody reads 111 log records, let alone a million. A dashboard turns the records into a few numbers, and an **alert** tells a person when one of them crosses its limit. In production the numbers come from your observability tool (LangSmith, Phoenix, Grafana...). The logic is the same: compute, compare with a limit, alert.
 
@@ -316,7 +339,9 @@ No alerts.
 
 The fake model answers in under a millisecond, so the latency here means nothing (and yours will differ); real numbers come from production.
 
-No alert fired. To see one, make a limit stricter. In `monitoring/dashboard.py`, change `"blocked_rate": 0.10` to `"blocked_rate": 0.05`, save, and run `python day3.py dashboard` again. The last line is now:
+**Now look for the gift-card answer.** It's in these 111 records, and it's wrong every time. No number shows it: no fallback, no block, a normal intent, normal tokens. The dashboard says "No alerts." That's the limit of dashboards: they measure how the bot behaves, not whether it's right.
+
+**What an alert looks like.** To see one fire, make a limit stricter. In `monitoring/dashboard.py`, change `"blocked_rate": 0.10` to `"blocked_rate": 0.05`, save, and run `python day3.py dashboard` again. The last line is now:
 
 ```text
 ALERT blocked_rate = 0.081 (limit 0.05)
@@ -331,29 +356,13 @@ Rules for dashboards:
 - **Show versions.** Two prompt fingerprints at once mean a half-finished rollout or a forgotten server. A quality change that starts with a new fingerprint points straight at the cause.
 - **Limits come from history**, like yesterday's gate limits. Watch the normal range first, then alert when the numbers leave it.
 
----
-
-## LangSmith / Arize Phoenix
-
-**Why:** Steps 3 and 4 built a record of every reply, and numbers from it, by hand, so you can see how it works. In a real project you don't build that yourself: a tracing tool records each reply as a trace, with its steps as spans. Two widely used tools:
-
-| | LangSmith | Arize Phoenix |
-|---|---|---|
-| By | LangChain | Arize AI, open source |
-| Runs | Hosted service (account and API key) | On your machine or your company's servers |
-| Built on | Its own tracing library | OpenTelemetry |
-| Adding it to your code | A `@traceable` decorator on your functions | `register(...)`, plus automatic tracing of supported libraries, or your own spans |
-
-Both are ready in `tools/` as optional extras that use your Step 3 code. Install them as the [Week 11 setup](../00-setup/week-11.md) shows; the commands to run are at the top of each file:
-
-- **`tools/tracing_langsmith.py`** (`pip install langsmith==0.16.3`) wraps ShopBot with `@traceable`, plus a separate `retrieve` span, so the trace shows which passages were used.
-- **`tools/tracing_phoenix.py`** (`pip install arize-phoenix-otel==0.17.3 uv`) sends spans to a local Phoenix server (`uvx arize-phoenix serve`, at `http://localhost:6006`; `uv` provides the `uvx` command), with the message, reply, intent, sources, tokens and prompt version. Automatic tracing can't see `call_llm`, because it runs Claude Code as a separate program, so the span is added by hand: a common situation.
-
-Neither was run for this lesson: both need their packages, and sending traces needs an account or a server. Before choosing one, ask your company where trace data may be stored. A Phoenix on your own servers keeps prompts and replies inside your network.
+**Where you are:** you can see when the bot gets slow, expensive, attacked or starts refusing. But the dashboard is green while customers get a wrong gift-card answer. Only a person reading replies can catch that. That's Part 4.
 
 ---
 
-## Human-in-the-loop review
+## Part 4 · Let a person catch it, and close the loop
+
+### Human-in-the-loop review
 
 **Why:** no number on the dashboard says whether an answer was *right*. Step 2's gift-card answer looks perfectly healthy on it. People can tell. **Human-in-the-loop review** sends a selection of real replies to trained reviewers:
 
@@ -430,13 +439,17 @@ python day3.py review
 
 Nine blocked attacks, and four random samples. Look at the samples: Step 2's gift-card answer is there, twice. No automatic check flagged it, but a person reading it will. That's the case for random sampling.
 
-Now be the reviewer. Open `reports/review_queue.csv` in your editor. Each row ends with two empty columns, `verdict` and `note`, so it ends with two commas. Find the first gift-card row, and type a verdict and a note between and after those commas, so the row ends:
+#### Be the reviewer
+
+Open `reports/review_queue.csv` in your editor. Each row ends with two empty columns, `verdict` and `note`, so it ends with two commas. Find the first gift-card row, and type a verdict and a note between and after those commas, so the row ends:
 
 ```text
 ...start a return.",wrong,answered from the discount policy
 ```
 
-Save, and turn your verdict into test data:
+#### Turn the verdict into test data
+
+Save, and run:
 
 ```powershell
 python day3.py feedback reports/review_queue.csv
@@ -462,7 +475,9 @@ Replies with a verdict: 4. Marked wrong or unsafe: 1.
 -> reports/golden_drafts.jsonl: complete the TODOs, then add the rows to data/golden.jsonl
 ```
 
-Before adding a draft, check whether the question is already in the golden set. This one is: it's G-005, which passes because its checks are too weak (Week 10 Tuesday). So the fix is to **tighten G-005** rather than add a duplicate. Try it. First run the golden set as it is:
+### The payoff: the wrong answer now fails a test
+
+Before adding a draft, check whether the question is already in the golden set. This one is: it's G-005, the weak check you met in Step 2. So the fix is to **tighten G-005** rather than add a duplicate. First run the golden set as it is:
 
 ```powershell
 python day3.py golden
@@ -484,7 +499,7 @@ FAIL  G-005 [edge]  missing 'cannot be returned'
 11/13 golden questions passed
 ```
 
-Now G-005 fails, as it should: ShopBot's answer really is wrong. Keep the change. In a real project this change goes into the golden set that yesterday's quality gate reads, so the wrong answer blocks merges until ShopBot is fixed, and the loop is closed:
+**This is the result the day builds towards.** G-005 fails, as it should: ShopBot's answer really is wrong. Keep the change. In a real project this change goes into the golden set that yesterday's quality gate reads, so the wrong answer blocks merges until ShopBot is fixed, and the loop is closed:
 
 ```text
 production replies ─► review queue ─► reviewer's verdict ─┬─ wrong or unsafe ─► new or tightened golden question ─► quality gate
@@ -495,9 +510,11 @@ production replies ─► review queue ─► reviewer's verdict ─┬─ wrong
 - **Write a reviewer guide.** Two reviewers should give the same verdict for the same reply. Measure how often they agree, as you did for the judge.
 - **Reviewers see real customer data.** Limit who has access, and remove what they don't need.
 
+**Where you are:** the loop is closed. One last question: can you trust the code that carries it?
+
 ---
 
-## Test the monitoring code
+## Part 5 · Test the monitoring code
 
 **Why:** the audit trail, the dashboard and the review queue are what you trust when something goes wrong in production. If the log quietly misses replies, or keeps an email address, you find out at the worst moment. Test them like any feature.
 
@@ -594,11 +611,33 @@ python -m pytest tests
 8 passed in 0.13s
 ```
 
-That's every step done. One topic remains, and it's about questions rather than code.
+**Where you are, and what you got:** that's every step done. You followed one wrong answer from a customer's question, through the audit log and a green dashboard, to a person's verdict and a golden question that now fails. Production findings flow back into testing, and the monitoring code that carries them is tested itself.
 
 ---
 
-## Compliance considerations
+## Beyond today: tracing tools and compliance
+
+Two reading sections, with nothing to run: the tools that do Steps 3–4 for you in a real project, and the questions your audit trail helps answer.
+
+### LangSmith / Arize Phoenix
+
+**Why:** Steps 3 and 4 built a record of every reply (a flattened trace), and numbers from it, by hand, so you can see how it works. In a real project you don't build that yourself: a tracing tool records each reply as a trace, with its steps as spans. Two widely used tools:
+
+| | LangSmith | Arize Phoenix |
+|---|---|---|
+| By | LangChain | Arize AI, open source |
+| Runs | Hosted service (account and API key) | On your machine or your company's servers |
+| Built on | Its own tracing library | OpenTelemetry |
+| Adding it to your code | A `@traceable` decorator on your functions | `register(...)`, plus automatic tracing of supported libraries, or your own spans |
+
+Both are ready in `tools/` as optional extras that use your Step 3 code. Install them as the [Week 11 setup](../00-setup/week-11.md) shows; the commands to run are at the top of each file:
+
+- **`tools/tracing_langsmith.py`** (`pip install langsmith==0.16.3`) wraps ShopBot with `@traceable`, plus a separate `retrieve` span, so the trace shows which passages were used.
+- **`tools/tracing_phoenix.py`** (`pip install arize-phoenix-otel==0.17.3 uv`) sends spans to a local Phoenix server (`uvx arize-phoenix serve`, at `http://localhost:6006`; `uv` provides the `uvx` command), with the message, reply, intent, sources, tokens and prompt version. Automatic tracing can't see `call_llm`, because it runs Claude Code as a separate program, so the span is added by hand: a common situation.
+
+Neither was run for this lesson: both need their packages, and sending traces needs an account or a server. Before choosing one, ask your company where trace data may be stored. A Phoenix on your own servers keeps prompts and replies inside your network.
+
+### Compliance considerations
 
 **Why:** QEs aren't lawyers, but they are often the first to notice a compliance gap, because they see what the system records and does. Questions to raise for any AI system:
 
